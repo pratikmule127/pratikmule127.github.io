@@ -1,0 +1,92 @@
+name: SEO Auto
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 3 * * 1"   # har Monday 9:00 AM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+env:
+  SITE: https://pratikmule127.github.io
+  INDEXNOW_KEY: d80e75b25a4dc9456e032aedeac42ba0
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sitemap, robots.txt aur IndexNow key banao
+        run: |
+          python3 - <<'PY'
+          import os, glob, subprocess
+          from urllib.parse import quote
+          from xml.sax.saxutils import escape
+          site, key = os.environ["SITE"], os.environ["INDEXNOW_KEY"]
+          rows = []
+          for f in sorted(glob.glob("*.html")):
+              if f == "404.html" or f.startswith("google"):
+                  continue
+              date = subprocess.check_output(
+                  ["git", "log", "-1", "--format=%cs", "--", f], text=True).strip()
+              url = site + "/" + ("" if f == "index.html" else quote(f))
+              rows.append(f"  <url><loc>{escape(url)}</loc><lastmod>{date}</lastmod></url>")
+          with open("sitemap.xml", "w") as out:
+              out.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                        + "\n".join(rows) + "\n</urlset>\n")
+          if not os.path.exists("robots.txt"):
+              with open("robots.txt", "w") as out:
+                  out.write(f"User-agent: *\nAllow: /\nSitemap: {site}/sitemap.xml\n")
+          with open(key + ".txt", "w") as out:
+              out.write(key)
+          PY
+
+      - name: Changes commit karo aur Pages build mango
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml robots.txt "$INDEXNOW_KEY.txt"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update sitemap"
+            git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages build request skip hua"
+          fi
+
+      - name: IndexNow ko URLs bhejo (Bing, Yandex etc.)
+        run: |
+          for i in $(seq 1 20); do
+            [ "$(curl -fs "$SITE/$INDEXNOW_KEY.txt")" = "$INDEXNOW_KEY" ] && break
+            sleep 15
+          done
+          sleep 60
+          python3 - <<'PY'
+          import os, re, json, html, urllib.request
+          site, key = os.environ["SITE"], os.environ["INDEXNOW_KEY"]
+          urls = [html.unescape(u) for u in re.findall(r"<loc>(.*?)</loc>", open("sitemap.xml").read())]
+          body = json.dumps({"host": site.split("//")[1], "key": key, "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+                headers={"Content-Type": "application/json; charset=utf-8"})
+          print("IndexNow status:", urllib.request.urlopen(req, timeout=30).status, "URLs:", len(urls))
+          PY
+
+      - name: Saari live sites check karo
+        if: always()
+        run: |
+          fail=0
+          for u in "$SITE/" https://linuxlab.nexvelor.qzz.io/ https://dblab.nexvelor.qzz.io/ \
+                   https://dev.nexvelor.qzz.io/ https://app.nexvelor.qzz.io/; do
+            code=$(curl -s -o /dev/null -L --max-time 20 -w '%{http_code}' "$u" || true)
+            echo "$code  $u"
+            if [ "$code" = "000" ] || [ "$code" -ge 500 ]; then fail=1; fi
+          done
+          exit $fail
