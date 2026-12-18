@@ -1014,5 +1014,11 @@ textarea {
   text-overflow: ellipsis;
 }
 
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
+
 
 

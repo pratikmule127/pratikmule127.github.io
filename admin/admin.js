@@ -2610,7 +2610,9 @@ ${orderedSectionsHtml}
       session = null;
       $("gh-token").value = "";
       $("app-view").hidden = true;
+      $("app-view").classList.add("hidden");
       $("login-view").hidden = false;
+      $("login-view").classList.remove("hidden");
       showToast("Logged out and cleared GitHub token from sessionStorage");
     });
   }
@@ -2766,7 +2768,9 @@ ${orderedSectionsHtml}
     }
 
     $("login-view").hidden = true;
+    $("login-view").classList.add("hidden");
     $("app-view").hidden = false;
+    $("app-view").classList.remove("hidden");
     renderAllTabs();
   }
 
