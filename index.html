@@ -18,17 +18,17 @@
 <meta property="og:title" content="Pratik Mule – Cloud Engineer, Linux Administrator &amp; Photographer">
 <meta property="og:description" content="RHCSA Certified Linux Administrator &amp; Cloud Engineer, photographer and founder of Nexvelor. Creator of LinuxLab, DB PracticeLab and Sanskrit AI.">
 <meta property="og:url" content="https://pratikmule127.github.io/">
-<meta property="og:image" content="https://pratikmule127.github.io/pratik-mule.jpeg">
+<meta property="og:image" content="https://pratikmule127.github.io/images/profile/pratik-mule.jpeg">
 <meta property="og:image:alt" content="Pratik Mule - Cloud Engineer and Linux Administrator">
 
 <!-- Twitter / X Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pratik Mule – Cloud Engineer &amp; Linux Administrator">
 <meta name="twitter:description" content="Founder of Nexvelor · RHCSA · Proxmox · Docker · Cloudflare · Photography">
-<meta name="twitter:image" content="https://pratikmule127.github.io/pratik-mule.jpeg">
+<meta name="twitter:image" content="https://pratikmule127.github.io/images/profile/pratik-mule.jpeg">
 
 <!-- Structured Data (JSON-LD) -->
-<script type="application/ld+json">
+<script type="application/ld+json" id="json-ld-data">
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -72,12 +72,11 @@
         "addressCountry": "IN"
       },
       "image": [
-        "https://pratikmule127.github.io/pratik-mule.jpeg",
-        "https://pratikmule127.github.io/pratik-mule-guest-speaker.jpeg"
+        "https://pratikmule127.github.io/images/profile/pratik-mule.jpeg",
+        "https://pratikmule127.github.io/images/guest-speaker/pratik-mule-guest-speaker.jpeg"
       ],
       "knowsLanguage": ["mr", "hi", "en"],
       "knowsAbout": [
-        
         "Linux Administration",
         "Red Hat Enterprise Linux (RHEL)",
         "Proxmox VE",
@@ -95,7 +94,7 @@
         "https://github.com/pratikmule127",
         "https://www.linkedin.com/in/pratik-mule",
         "https://dev.to/pratikmule127",
-        "https://hashnode.com/@pratikmule",         
+        "https://hashnode.com/@pratikmule",
         "https://pratikmule.hashnode.dev/",
         "https://www.youtube.com/@LearnWithPratik127",
         "https://about.me/pratikmule",
@@ -129,118 +128,321 @@
   ]
 }
 </script>
-<style>
-:root{--bg:#0b0f17;--card:#131a26;--line:#243044;--text:#e8eef7;--mute:#9aa8bd;--acc:#4fd1c5}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:920px;margin:auto;padding:0 20px 60px}
-header{text-align:center;padding:64px 0 36px}
-header img{width:140px;height:140px;border-radius:50%;border:3px solid var(--acc);object-fit:cover}
-h1{font-size:clamp(2rem,7vw,3.2rem);margin-top:16px;letter-spacing:-.02em}
-.role{color:var(--acc);font-weight:600}
-.mute{color:var(--mute)}
-.btn{display:inline-block;background:var(--acc);color:#06231f;font-weight:600;border-radius:8px;padding:6px 14px;margin-right:10px}
-h3 a{color:var(--text)}
-.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
-a{color:var(--acc);text-decoration:none}
-.links a{border:1px solid var(--line);background:var(--card);padding:9px 18px;border-radius:99px;color:var(--text)}
-.links a:hover,.card:hover{border-color:var(--acc)}
-h2{font-size:1.35rem;margin:44px 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h3{font-size:1.05rem;margin-bottom:6px}
-.card p{color:var(--mute);font-size:.95rem;margin-bottom:10px}
-.gallery img{width:100%;height:190px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
-.gallery figcaption{color:var(--mute);font-size:.88rem}
-.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
-.tags li{border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:.9rem}
-footer{text-align:center;color:var(--mute);font-size:.85rem;margin-top:50px}
-</style>
-
+<link rel="stylesheet" href="assets/css/styles.css">
+<script defer src="assets/js/portfolio.js"></script>
 </head>
 <body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-mark" href="./"><span class="prompt">$</span> pratikmule127</a>
+    <nav class="topnav" aria-label="Page sections">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#open-source">Open Source</a>
+      <a id="nav-blog" href="#blog" hidden>Blog</a>
+      <a href="#skills">Skills</a>
+      <a href="#talks">Talks</a>
+      <a id="nav-resume-link" class="nav-resume-btn" href="#" hidden>Download Resume</a>
+    </nav>
+  </div>
+</div>
+
 <main>
-<header>
-  <img src="pratik-mule.jpeg" alt="Pratik Mule - Cloud Engineer, Linux Administrator &amp; Founder of Nexvelor" title="Pratik Mule" width="140" height="140">
-  <h1>Pratik Mule</h1>
-  <p class="role">Cloud Engineer · Linux Administrator · Photographer · Founder of Nexvelor</p>
-  <p class="mute">Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India</p>
-  <nav class="links" aria-label="Social and Professional Profiles">
-    <a rel="me" href="https://github.com/pratikmule127">GitHub</a>
-    <a rel="me" href="https://www.linkedin.com/in/pratik-mule">LinkedIn</a>
-    <a rel="me" href="https://www.youtube.com/@LearnWithPratik127">YouTube</a>
-    <a rel="me" href="https://github.com/nexvelorcloud">Nexvelor Cloud</a>
-    <a rel="me" href="https://www.wikidata.org/wiki/Q142309355">Wikidata</a>
-    <a rel="me" href="https://dev.to/pratikmule127">Dev.to</a>
-    <a rel="me" href="https://pratikmule.hashnode.dev/">Hashnode</a>
-    <a rel="me" href="https://about.me/pratikmule">About.me</a>
+<header class="hero">
+  <div class="avatar-wrap">
+    <img id="hero-avatar" class="avatar" src="images/profile/pratik-mule.jpeg" alt="Pratik Mule - Cloud Engineer, Linux Administrator &amp; Founder of Nexvelor" title="Pratik Mule" width="136" height="136">
+  </div>
+  <div>
+    <span id="hero-status" class="status-pill"><span class="status-dot" aria-hidden="true"></span>RHCSA Certified · Open to Cloud &amp; Linux Architecture</span>
+  </div>
+  <h1 id="hero-name">Pratik Mule</h1>
+  <p id="hero-headline" class="role">Cloud Engineer · Linux Administrator · Photographer · Founder of Nexvelor</p>
+  <p class="location">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span id="hero-location-text">Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India</span>
+  </p>
+  <nav id="hero-links" class="links" aria-label="Social and Professional Profiles">
+    <a rel="me noopener noreferrer" target="_blank" href="https://github.com/pratikmule127">GitHub</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://www.linkedin.com/in/pratik-mule">LinkedIn</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://www.youtube.com/@LearnWithPratik127">YouTube</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://github.com/nexvelorcloud">Nexvelor Cloud</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://www.wikidata.org/wiki/Q142309355">Wikidata</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://dev.to/pratikmule127">Dev.to</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://pratikmule.hashnode.dev/">Hashnode</a>
+    <a rel="me noopener noreferrer" target="_blank" href="https://about.me/pratikmule">About.me</a>
   </nav>
+  <div id="hero-resume-wrap" class="hero-cta-row" hidden></div>
 </header>
 
-<section>
-  <h2>About Pratik Mule</h2>
-  <p>I am <strong>Pratik Mule</strong>, a Linux and cloud engineer who likes to self-host and build infrastructure from scratch. I work as a Linux Administrator at <strong>Citation Builder Pro</strong> and I am building <strong>Nexvelor</strong>, my own venture for cloud infrastructure, self-hosted IT and solutions. I hold a Master of Computer Applications (MCA) degree and the Red Hat Certified System Administrator (RHCSA) certification. I also do photography.</p>
-</section>
-
-<section>
-  <h2>Live Projects by Pratik Mule</h2>
-  <div class="grid">
-    <article class="card"><h3><a href="linuxlab.html">LinuxLab</a></h3><p>Free browser-based Linux sandbox by Pratik Mule.</p><a class="btn" href="https://linuxlab.nexvelor.qzz.io/">Open Live →</a> <a href="linuxlab.html">LinuxLab details</a></article>
-    <article class="card"><h3><a href="dblab.html">DB PracticeLab</a></h3><p>Practice databases in your browser, built by Pratik Mule.</p><a class="btn" href="https://dblab.nexvelor.qzz.io/">Open Live →</a> <a href="dblab.html">DB PracticeLab details</a></article>
-    <article class="card"><h3><a href="sanskrit-ai.html">Sanskrit AI (संस्कृत AI)</a></h3><p>AI help for Sanskrit: chat, translation, grammar, shloka and transliteration.</p><a class="btn" href="https://dev.nexvelor.qzz.io/">Open Live →</a> <a href="sanskrit-ai.html">Sanskrit AI details</a></article>
-    <article class="card"><h3><a href="nexvelor-cloud.html">Nexvelor Cloud</a></h3><p>Cloud hosting and container platform.</p><a class="btn" href="https://app.nexvelor.qzz.io/">Open Live →</a> <a href="nexvelor-cloud.html">Nexvelor Cloud details</a></article>
+<div id="sections-container">
+<section id="about" class="section">
+  <div class="section-header">
+    <h2 id="about-heading">About Pratik Mule</h2>
+    <span class="section-kicker">Profile</span>
+  </div>
+  <div class="about-card">
+    <p id="about-text">I am <strong>Pratik Mule</strong>, a Linux and cloud engineer who likes to self-host and build infrastructure from scratch. I work as a Linux Administrator at <strong>Citation Builder Pro</strong> and I am building <strong>Nexvelor</strong>, my own venture for cloud infrastructure, self-hosted IT and solutions. I hold a Master of Computer Applications (MCA) degree and the Red Hat Certified System Administrator (RHCSA) certification. I also do photography.</p>
   </div>
 </section>
 
-<section>
-  <h2>Open Source Tools</h2>
-  <div class="grid">
-    <article class="card"><h3>cf-temp-url</h3><p>Create temporary public URLs using Cloudflare Tunnel via Bash.</p><a href="https://github.com/pratikmule127/cf-temp-url">View on GitHub →</a></article>
-    <article class="card"><h3>log-analyzer</h3><p>Bash tool that reads Linux system logs and creates an error report.</p><a href="https://github.com/pratikmule127/log-analyzer">View on GitHub →</a></article>
-    <article class="card"><h3>Zenity System Monitor</h3><p>A system monitoring tool for Linux built with Zenity.</p><a href="https://github.com/pratikmule127/Zenity_System_Monitoring_Tool">View on GitHub →</a></article>
+<section id="projects" class="section">
+  <div class="section-header">
+    <h2>Live Projects by Pratik Mule</h2>
+    <span class="section-kicker">Production</span>
+  </div>
+  <div id="projects-grid" class="grid projects-grid">
+    <article class="card">
+      <div class="card-top">
+        <h3><a href="linuxlab.html">LinuxLab</a></h3>
+        <span class="badge badge-live">Live</span>
+      </div>
+      <p>Free browser-based Linux sandbox by Pratik Mule.</p>
+      <ul class="mini-tags"><li>Linux</li><li>Browser Sandbox</li><li>Containers</li></ul>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="https://linuxlab.nexvelor.qzz.io/" target="_blank" rel="noopener noreferrer">Open Live ↗</a>
+        <a class="btn btn-secondary" href="linuxlab.html">LinuxLab details →</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-top">
+        <h3><a href="dblab.html">DB PracticeLab</a></h3>
+        <span class="badge badge-live">Live</span>
+      </div>
+      <p>Practice databases in your browser, built by Pratik Mule.</p>
+      <ul class="mini-tags"><li>Databases</li><li>SQL Terminal</li><li>Browser Lab</li></ul>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="https://dblab.nexvelor.qzz.io/" target="_blank" rel="noopener noreferrer">Open Live ↗</a>
+        <a class="btn btn-secondary" href="dblab.html">DB PracticeLab details →</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-top">
+        <h3><a href="sanskrit-ai.html">Sanskrit AI (संस्कृत AI)</a></h3>
+        <span class="badge badge-live">Live</span>
+      </div>
+      <p>AI help for Sanskrit: chat, translation, grammar, shloka and transliteration.</p>
+      <ul class="mini-tags"><li>AI Assistant</li><li>Sanskrit</li><li>Multilingual</li></ul>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="https://dev.nexvelor.qzz.io/" target="_blank" rel="noopener noreferrer">Open Live ↗</a>
+        <a class="btn btn-secondary" href="sanskrit-ai.html">Sanskrit AI details →</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-top">
+        <h3><a href="nexvelor-cloud.html">Nexvelor Cloud</a></h3>
+        <span class="badge badge-live">Live</span>
+      </div>
+      <p>Cloud hosting and container platform.</p>
+      <ul class="mini-tags"><li>Cloud Hosting</li><li>Containers</li><li>Self-Hosted</li></ul>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="https://app.nexvelor.qzz.io/" target="_blank" rel="noopener noreferrer">Open Live ↗</a>
+        <a class="btn btn-secondary" href="nexvelor-cloud.html">Nexvelor Cloud details →</a>
+      </div>
+    </article>
   </div>
 </section>
 
-<section>
-  <h2>Photography by Pratik Mule</h2>
-  <div class="card">
-    <p>Alongside Linux and cloud work, I enjoy photography.</p>
+<section id="open-source" class="section">
+  <div class="section-header">
+    <h2>Open Source Tools</h2>
+    <span class="section-kicker">GitHub</span>
+  </div>
+  <div id="tools-grid" class="grid tools-grid">
+    <article class="card">
+      <div class="card-top">
+        <h3>cf-temp-url</h3>
+        <span class="badge badge-neutral">Bash · Cloudflare</span>
+      </div>
+      <p>Create temporary public URLs using Cloudflare Tunnel via Bash.</p>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="https://github.com/pratikmule127/cf-temp-url" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-top">
+        <h3>log-analyzer</h3>
+        <span class="badge badge-neutral">Bash · Linux Logs</span>
+      </div>
+      <p>Bash tool that reads Linux system logs and creates an error report.</p>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="https://github.com/pratikmule127/log-analyzer" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-top">
+        <h3>Zenity System Monitor</h3>
+        <span class="badge badge-neutral">Linux · Zenity GUI</span>
+      </div>
+      <p>A system monitoring tool for Linux built with Zenity.</p>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="https://github.com/pratikmule127/Zenity_System_Monitoring_Tool" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+      </div>
+    </article>
   </div>
 </section>
 
-<section>
-  <h2>Skills</h2>
-  <ul class="tags"><li>Linux / RHEL</li><li>Proxmox VE</li><li>Dell R630 / R730 / R740</li><li>Docker</li><li>CI/CD</li><li>Bash</li><li>Node.js</li><li>Python</li><li>MySQL</li><li>Cloudflare</li><li>Serverless</li><li>AWS (VPC, EC2, IAM)</li><li>WireGuard</li><li>Coolify</li><li>CloudPanel</li><li>ServerAvatar</li><li>Asterisk</li><li>AI Voice Agents</li></ul>
+<div id="custom-sections-root"></div>
+
+<section id="blog" class="section" hidden>
+  <div class="section-header">
+    <h2 id="blog-heading">Blog &amp; Articles</h2>
+    <span class="section-kicker">Writing</span>
+  </div>
+  <p id="blog-intro" class="section-subtitle">Technical write-ups on Linux, Proxmox, Docker, self-hosted cloud architecture, and DevOps.</p>
+  <div id="blog-grid" class="grid blog-grid"></div>
 </section>
 
-<section>
-  <h2>Certification, Education &amp; Community</h2>
-  <div class="grid">
-    <div class="card"><h3>RHCSA</h3><p>Red Hat Certified System Administrator</p></div>
-    <div class="card"><h3>MCA</h3><p>Master of Computer Applications</p></div>
-    <div class="card"><h3>Guest Speaker</h3><p>Career guidance in IT for students, with ASUDE Foundation.</p></div>
+<section id="photography" class="section">
+  <div class="section-header">
+    <h2 id="photography-heading">Photography by Pratik Mule</h2>
+    <span class="section-kicker">Visuals</span>
+  </div>
+  <div class="photo-feature">
+    <div class="photo-feature-text">
+      <div class="icon-box" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <p id="photography-intro">Alongside Linux and cloud work, I enjoy photography.</p>
+    </div>
+    <span class="badge badge-neutral">Curated Visual Log</span>
+  </div>
+  <div id="photo-carousel-wrap" class="photo-carousel-wrap" hidden>
+    <div class="photo-carousel-toolbar">
+      <button id="photo-prev" class="carousel-btn" type="button" aria-label="Previous photo">←</button>
+      <button id="photo-next" class="carousel-btn" type="button" aria-label="Next photo">→</button>
+    </div>
+    <div id="photography-gallery" class="photo-carousel-track" tabindex="0" aria-label="Photography carousel"></div>
   </div>
 </section>
 
-<section>
-  <h2>Community Talks &amp; Sessions</h2>
-  <div class="grid gallery">
-    <figure class="card">
-      <img src="pratik-mule-guest-speaker.jpeg" alt="Pratik Mule Guest Speaker at ASUDE Foundation IT Career Guidance Session" loading="lazy">
+<section id="skills" class="section">
+  <div class="section-header">
+    <h2>Skills</h2>
+    <span class="section-kicker">Stack</span>
+  </div>
+  <ul id="skills-list" class="tags">
+    <li>Linux / RHEL</li>
+    <li>Proxmox VE</li>
+    <li>Dell R630 / R730 / R740</li>
+    <li>Docker</li>
+    <li>CI/CD</li>
+    <li>Bash</li>
+    <li>Node.js</li>
+    <li>Python</li>
+    <li>MySQL</li>
+    <li>Cloudflare</li>
+    <li>Serverless</li>
+    <li>AWS (VPC, EC2, IAM)</li>
+    <li>WireGuard</li>
+    <li>Coolify</li>
+    <li>CloudPanel</li>
+    <li>ServerAvatar</li>
+    <li>Asterisk</li>
+    <li>AI Voice Agents</li>
+  </ul>
+</section>
+
+<section id="credentials" class="section">
+  <div class="section-header">
+    <h2>Certification, Education &amp; Community</h2>
+    <span class="section-kicker">Credentials</span>
+  </div>
+  <div id="credentials-grid" class="grid credentials-grid">
+    <div class="card">
+      <div class="card-top">
+        <h3>RHCSA</h3>
+        <span class="badge badge-accent">Certification</span>
+      </div>
+      <p>Red Hat Certified System Administrator</p>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <h3>MCA</h3>
+        <span class="badge badge-accent">Degree</span>
+      </div>
+      <p>Master of Computer Applications</p>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <h3>Guest Speaker</h3>
+        <span class="badge badge-accent">Community</span>
+      </div>
+      <p>Career guidance in IT for students, with ASUDE Foundation.</p>
+    </div>
+  </div>
+</section>
+
+<section id="talks" class="section">
+  <div class="section-header">
+    <h2>Community Talks &amp; Sessions</h2>
+    <span class="section-kicker">Gallery</span>
+  </div>
+  <div id="talks-grid" class="grid gallery-grid">
+    <figure class="card gallery-card">
+      <div class="gallery-media" role="button" tabindex="0" data-lightbox-src="images/guest-speaker/pratik-mule-guest-speaker.jpeg" data-lightbox-caption="Pratik Mule addressing students on IT &amp; Cloud careers with ASUDE Foundation.">
+        <img src="images/guest-speaker/pratik-mule-guest-speaker.jpeg" alt="Pratik Mule Guest Speaker at ASUDE Foundation IT Career Guidance Session" loading="lazy">
+      </div>
       <figcaption>Pratik Mule addressing students on IT &amp; Cloud careers with ASUDE Foundation.</figcaption>
     </figure>
-    <figure class="card">
-      <img src="pratik-mule-asude-foundation2.jpeg" alt="Pratik Mule conducting IT Career Guidance Workshop with ASUDE Foundation" loading="lazy">
+    <figure class="card gallery-card">
+      <div class="gallery-media" role="button" tabindex="0" data-lightbox-src="images/events/pratik-mule-asude-foundation2.jpeg" data-lightbox-caption="Interactive technology and career guidance workshop for 10th-grade students.">
+        <img src="images/events/pratik-mule-asude-foundation2.jpeg" alt="Pratik Mule conducting IT Career Guidance Workshop with ASUDE Foundation" loading="lazy">
+      </div>
       <figcaption>Interactive technology and career guidance workshop for 10th-grade students.</figcaption>
     </figure>
-    <figure class="card">
-      <img src="pratik-mule-it-career-guidance.jpeg" alt="Pratik Mule mentoring students on Software Development and Networking" loading="lazy">
+    <figure class="card gallery-card">
+      <div class="gallery-media" role="button" tabindex="0" data-lightbox-src="images/events/pratik-mule-it-career-guidance.jpeg" data-lightbox-caption="Mentoring young minds in software development, Linux, and cloud computing.">
+        <img src="images/events/pratik-mule-it-career-guidance.jpeg" alt="Pratik Mule mentoring students on Software Development and Networking" loading="lazy">
+      </div>
       <figcaption>Mentoring young minds in software development, Linux, and cloud computing.</figcaption>
     </figure>
   </div>
 </section>
+</div>
 
-<footer>© 2026 Pratik Mule · Nexvelor · Chhatrapati Sambhajinagar</footer>
+<footer>
+  <p id="footer-text">© 2026 Pratik Mule · Nexvelor · Chhatrapati Sambhajinagar</p>
+</footer>
 </main>
+
+<div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-label="Image preview">
+  <div class="lightbox-content">
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <div class="screenshots-modal-nav">
+        <span id="lightbox-counter" class="mute" style="font-size:0.82rem"></span>
+        <button id="lightbox-prev" class="lightbox-close" type="button" aria-label="Previous image">← Prev</button>
+        <button id="lightbox-next" class="lightbox-close" type="button" aria-label="Next image">Next →</button>
+        <button id="lightbox-close" class="lightbox-close" type="button">Close ✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="video-modal" class="lightbox" aria-hidden="true" role="dialog" aria-label="Video player">
+  <div class="lightbox-content">
+    <div id="video-frame-wrap" class="video-frame-wrap"></div>
+    <div class="lightbox-bar">
+      <p id="video-modal-title" class="lightbox-caption"></p>
+      <button id="video-modal-close" class="lightbox-close" type="button">Close ✕</button>
+    </div>
+  </div>
+</div>
+
+<div id="screenshots-modal" class="lightbox" aria-hidden="true" role="dialog" aria-label="Project screenshots">
+  <div class="lightbox-content">
+    <img id="shots-img" src="" alt="">
+    <div class="lightbox-bar">
+      <p id="shots-caption" class="lightbox-caption"></p>
+      <div class="screenshots-modal-nav">
+        <span id="shots-counter" class="mute" style="font-size:0.82rem"></span>
+        <button id="shots-prev" class="lightbox-close" type="button">← Prev</button>
+        <button id="shots-next" class="lightbox-close" type="button">Next →</button>
+        <button id="shots-close" class="lightbox-close" type="button">Close ✕</button>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>

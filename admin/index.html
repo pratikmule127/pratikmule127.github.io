@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Master Admin CMS — Pratik Mule Portfolio</title>
+<link rel="stylesheet" href="admin.css">
+<script defer src="admin.js"></script>
+</head>
+<body>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Login Screen -->
+<section id="login-view" class="login-shell">
+  <div class="login-card">
+    <div class="login-header">
+      <span class="mono-pill">~/admin/cms</span>
+      <h1>Portfolio Master Admin</h1>
+      <p>Manage portfolio content, media uploads, custom sections, and technical SEO metadata.</p>
+      <p id="repo-preload-status" class="mono-pill" style="margin-top:10px;display:inline-block">Checking data/portfolio.json…</p>
+    </div>
+
+    <div id="file-protocol-warning" class="form-error" style="margin-bottom:16px" hidden>
+      <strong>Local Server Required:</strong> You opened this page directly via <code>file://</code>. Browsers block <code>fetch("../data/portfolio.json")</code> on <code>file://</code>. Run <code>python -m http.server 8000</code> in your repository root and open <code>http://localhost:8000/admin/</code>.
+    </div>
+
+    <div class="security-notice">
+      <strong>Security Architecture:</strong> Because GitHub Pages serves static HTML/JS publicly, real write protection is enforced by GitHub via a <strong>Fine-Grained Personal Access Token</strong> (scoped strictly to <code>pratikmule127/pratikmule127.github.io</code> with <code>Contents: Read &amp; Write</code> only). Tokens are verified against GitHub API and stored solely in <code>sessionStorage</code> for your active tab.
+    </div>
+
+    <div id="login-modes" class="login-modes">
+      <div id="local-mode-panel" class="mode-panel">
+        <div class="mode-head">
+          <span class="badge badge-local">Localhost Only</span>
+          <h2>Local Test Mode</h2>
+        </div>
+        <p>Test edits locally using <code>localStorage</code>. Export <code>portfolio.json</code> or download an updated static <code>index.html</code> anytime.</p>
+        <p id="local-mode-locked-note" class="warn-note" hidden>Local Test Mode is disabled on live domains. Authenticate with your GitHub Fine-Grained PAT.</p>
+        <p id="local-login-error" class="form-error" hidden></p>
+        <button id="btn-login-local" class="btn btn-primary btn-full" type="button">Enter Local Test Mode</button>
+      </div>
+
+      <div id="mode-divider" class="mode-divider"><span>OR</span></div>
+
+      <form id="github-login-form" class="mode-panel">
+        <div class="mode-head">
+          <span class="badge badge-gh">Authenticated Write</span>
+          <h2>GitHub Sync Mode</h2>
+        </div>
+        <p>Verify your GitHub Fine-Grained PAT before unlocking the CMS editor. Never commit tokens to the repository.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="gh-owner">GitHub Owner</label>
+            <input id="gh-owner" type="text" value="pratikmule127" required>
+          </div>
+          <div class="field">
+            <label for="gh-repo">Repository</label>
+            <input id="gh-repo" type="text" value="pratikmule127.github.io" required>
+          </div>
+          <div class="field field-sm">
+            <label for="gh-branch">Branch</label>
+            <input id="gh-branch" type="text" value="main" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="gh-token">Fine-Grained Personal Access Token</label>
+          <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" required>
+        </div>
+
+        <p id="login-error" class="form-error" hidden></p>
+        <button id="btn-login-gh" class="btn btn-gh btn-full" type="submit">Verify Token &amp; Unlock CMS</button>
+      </form>
+    </div>
+
+    <div class="login-footer">
+      <a href="../index.html">← Return to Public Portfolio</a>
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard Shell -->
+<div id="app-view" class="app-shell" hidden>
+  <header class="app-topbar">
+    <div class="app-brand">
+      <span class="mono-pill">~/admin</span>
+      <strong>Portfolio CMS</strong>
+      <span id="mode-indicator" class="badge badge-local">Local Test Mode</span>
+      <span id="gh-user-badge" class="badge badge-gh" hidden></span>
+      <span id="dirty-indicator" class="dirty-pill" hidden>Unsaved changes</span>
+    </div>
+
+    <div class="app-actions">
+      <a class="btn btn-ghost" href="../?preview=local" target="_blank" rel="noopener noreferrer">Preview Site ↗</a>
+      <button id="btn-reload-repo" class="btn btn-ghost" type="button">Reload Latest Repo Data</button>
+      <button id="btn-save-local" class="btn btn-secondary" type="button">Save Local Draft</button>
+      <button id="btn-export-json" class="btn btn-secondary" type="button">Export portfolio.json</button>
+      <button id="btn-download-html" class="btn btn-secondary" type="button">Download index.html</button>
+      <button id="btn-publish-gh" class="btn btn-primary" type="button" hidden>Commit to GitHub</button>
+      <button id="btn-logout" class="btn btn-danger-ghost" type="button">Logout &amp; Clear Token</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <aside class="sidebar">
+      <nav id="section-nav" class="sidebar-nav" aria-label="CMS Sections">
+        <button type="button" class="nav-item active" data-tab="overview">Overview &amp; Sync</button>
+        <button type="button" class="nav-item" data-tab="profile">Profile &amp; Hero</button>
+        <button type="button" class="nav-item" data-tab="about">About Section</button>
+        <button type="button" class="nav-item" data-tab="projects">Live Projects</button>
+        <button type="button" class="nav-item" data-tab="tools">Open Source Tools</button>
+        <button type="button" class="nav-item" data-tab="blog">Blog / Articles</button>
+        <button type="button" class="nav-item" data-tab="sections">Manage Sections</button>
+        <button type="button" class="nav-item" data-tab="resume">Resume / CV</button>
+        <button type="button" class="nav-item" data-tab="photography">Photography Gallery</button>
+        <button type="button" class="nav-item" data-tab="skills">Skills</button>
+        <button type="button" class="nav-item" data-tab="credentials">Certs &amp; Education</button>
+        <button type="button" class="nav-item" data-tab="talks">Community Talks</button>
+        <button type="button" class="nav-item" data-tab="seo">SEO, Audit &amp; Sitemap</button>
+      </nav>
+    </aside>
+
+    <main class="workspace">
+
+      <!-- TAB: Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="panel-head">
+          <div>
+            <h2>Dashboard Overview</h2>
+            <p class="panel-sub">Inspect content counts, test drafts locally, or sync directly with GitHub.</p>
+          </div>
+        </div>
+
+        <div id="overview-stats" class="stats-grid"></div>
+
+        <div class="panel-card">
+          <h3>Local Draft &amp; Repository Controls</h3>
+          <p class="help-text">Edits are saved into <code>localStorage</code> when you click <strong>Save Local Draft</strong> (and auto-saved as you edit). Visit <a href="../?preview=local" target="_blank">/?preview=local</a> on localhost to inspect changes live.</p>
+          <div class="btn-row">
+            <button id="btn-import-json-trigger" class="btn btn-secondary" type="button">Import portfolio.json</button>
+            <input id="import-json-input" type="file" accept="application/json,.json" hidden>
+            <button id="btn-reset-repo" class="btn btn-danger-ghost" type="button">Reset to Repo Data</button>
+          </div>
+        </div>
+
+        <div id="gh-sync-panel" class="panel-card" hidden>
+          <h3>GitHub Live Sync</h3>
+          <p class="help-text">Connected to <strong id="gh-repo-label"></strong>. Committing updates <code>data/portfolio.json</code> via the GitHub REST API.</p>
+          <div class="field">
+            <label for="gh-commit-msg">Commit Message</label>
+            <input id="gh-commit-msg" type="text" value="chore: update portfolio content via admin CMS">
+          </div>
+          <div class="btn-row">
+            <button id="btn-gh-commit-json" class="btn btn-primary" type="button">Publish data/portfolio.json</button>
+            <button id="btn-gh-commit-html" class="btn btn-secondary" type="button">Also Sync Static index.html</button>
+          </div>
+          <div id="gh-sync-result" class="sync-result" hidden></div>
+        </div>
+      </section>
+
+      <!-- TAB: Profile & Hero -->
+      <section id="tab-profile" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Profile &amp; Hero</h2>
+            <p class="panel-sub">Edit hero identity, avatar image upload/SEO fields, status badge, and social links.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="prof-name">Display Name</label>
+              <input id="prof-name" type="text">
+            </div>
+            <div class="field">
+              <label for="prof-status">Status Pill Text (optional)</label>
+              <input id="prof-status" type="text" placeholder="RHCSA Certified · Open to Cloud & Linux Architecture">
+            </div>
+          </div>
+          <div class="field">
+            <label for="prof-headline">Headline / Roles</label>
+            <input id="prof-headline" type="text">
+          </div>
+          <div class="field">
+            <label for="prof-location">Location</label>
+            <input id="prof-location" type="text">
+          </div>
+
+          <div class="field">
+            <label>Profile Photo (with explicit Upload &amp; SEO fields)</label>
+            <div id="profile-image-uploader"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head-row">
+            <h3>Social &amp; Profile Links</h3>
+            <button id="btn-add-social" class="btn btn-primary btn-sm" type="button">+ Add Social Link</button>
+          </div>
+          <div id="social-links-list" class="crud-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: About -->
+      <section id="tab-about" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>About Section</h2>
+            <p class="panel-sub">Use <code>**bold**</code> syntax for highlighted names and organizations.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="field">
+            <label for="about-heading-input">Section Heading</label>
+            <input id="about-heading-input" type="text">
+          </div>
+          <div class="field">
+            <label for="about-text-input">Bio / About Copy</label>
+            <textarea id="about-text-input" rows="6"></textarea>
+          </div>
+          <div class="field">
+            <label>Live Preview</label>
+            <div id="about-preview" class="preview-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Live Projects -->
+      <section id="tab-projects" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Live Projects</h2>
+            <p class="panel-sub">Supports cover images, screenshots gallery, GitHub repos, blog posts, lazy YouTube demos, and tags.</p>
+          </div>
+          <button id="btn-add-project" class="btn btn-primary" type="button">+ Add Project</button>
+        </div>
+        <div class="panel-card">
+          <h3>Currently Uploaded Project Covers &amp; Screenshots</h3>
+          <div id="projects-media-summary" class="uploaded-summary-grid"></div>
+        </div>
+        <div id="projects-list" class="crud-list"></div>
+      </section>
+
+      <!-- TAB: Open Source Tools -->
+      <section id="tab-tools" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Open Source Tools</h2>
+            <p class="panel-sub">Manage GitHub repositories featured in the Open Source section.</p>
+          </div>
+          <button id="btn-add-tool" class="btn btn-primary" type="button">+ Add Tool</button>
+        </div>
+        <div id="tools-list" class="crud-list"></div>
+      </section>
+
+      <!-- TAB: Manage Sections (Core + Custom) -->
+      <section id="tab-sections" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Manage Sections</h2>
+            <p class="panel-sub">Reorder all portfolio sections, toggle Show/Hide, jump to edit core sections, or create new custom sections.</p>
+          </div>
+          <button id="btn-add-section" class="btn btn-primary" type="button">+ Add Custom Section</button>
+        </div>
+        <div id="sections-manager-list" class="crud-list"></div>
+      </section>
+
+      <!-- TAB: Blog / Articles -->
+      <section id="tab-blog" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Blog &amp; Articles</h2>
+            <p class="panel-sub">Publish technical articles with platform badges, dates, project tags, and optional cover images.</p>
+          </div>
+          <button id="btn-add-article" class="btn btn-primary" type="button">+ Add Article</button>
+        </div>
+
+        <div class="panel-card">
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="blog-heading-input">Section Heading</label>
+              <input id="blog-heading-input" type="text">
+            </div>
+            <div class="field">
+              <label for="blog-intro-input">Subtitle / Intro</label>
+              <input id="blog-intro-input" type="text">
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input id="blog-show-empty" type="checkbox">
+            <span>Show section even when no articles are added yet</span>
+          </label>
+        </div>
+
+        <div id="blog-articles-list" class="crud-list"></div>
+      </section>
+
+      <!-- TAB: Resume / CV -->
+      <section id="tab-resume" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Resume / CV Manager</h2>
+            <p class="panel-sub">Upload PDF resumes into <code>assets/resume/</code>, set the active resume, and toggle the public Download Resume button.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Public Button Settings</h3>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="resume-btn-label">Button Label</label>
+              <input id="resume-btn-label" type="text" placeholder="Download Resume">
+            </div>
+            <div class="field" style="justify-content:end">
+              <label class="checkbox-row" style="margin-top:22px">
+                <input id="resume-visible-toggle" type="checkbox">
+                <span>Show "Download Resume" button in Hero &amp; Navbar</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Currently Uploaded / Saved Resumes (<code>assets/resume/</code>)</h3>
+          <div id="resumes-list" class="crud-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Upload New PDF Resume into <code>assets/resume/</code></h3>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="resume-new-title">Display Title</label>
+              <input id="resume-new-title" type="text" placeholder="Pratik Mule – Cloud & Linux Resume (2026)">
+            </div>
+            <div class="field">
+              <label for="resume-new-path">Target Path inside <code>assets/resume/</code></label>
+              <input id="resume-new-path" type="text" placeholder="assets/resume/pratik-mule-resume.pdf">
+            </div>
+          </div>
+          <div class="btn-row" style="align-items:center">
+            <label class="btn btn-secondary btn-sm">
+              Choose PDF File…
+              <input id="resume-file-input" type="file" accept="application/pdf,.pdf" hidden>
+            </label>
+            <span id="resume-staged-info" class="help-text" style="margin:0">No PDF selected yet.</span>
+            <button id="btn-upload-resume" class="btn btn-primary btn-sm" type="button" disabled>Upload &amp; Save Resume</button>
+            <button id="btn-cancel-resume" class="btn btn-ghost btn-sm" type="button" hidden>Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Photography -->
+      <section id="tab-photography" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Photography Gallery</h2>
+            <p class="panel-sub">Review currently uploaded photos first, then add new photos to the horizontal carousel.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="photo-heading-input">Section Heading</label>
+              <input id="photo-heading-input" type="text">
+            </div>
+            <div class="field">
+              <label for="photo-intro-input">Intro Sentence</label>
+              <input id="photo-intro-input" type="text">
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input id="photo-show-empty" type="checkbox">
+            <span>Show feature card even when gallery has zero photos</span>
+          </label>
+        </div>
+
+        <div class="panel-card">
+          <h3>Currently Uploaded / Saved Photos</h3>
+          <div id="photos-uploaded-summary" class="uploaded-summary-grid" style="margin-bottom:14px"></div>
+          <div id="photos-list" class="crud-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>Add / Upload New Photo</h3>
+              <p class="help-text" style="margin:4px 0 0">Adds a fresh photo slot into <code>images/photography/</code> with explicit preview and SEO fields.</p>
+            </div>
+            <button id="btn-add-photo" class="btn btn-primary" type="button">+ Add / Upload New Photo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Skills -->
+      <section id="tab-skills" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Skills</h2>
+            <p class="panel-sub">Add, rename, reorder, or remove skill tags.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <form id="skill-add-form" class="inline-form">
+            <input id="skill-new-input" type="text" placeholder="Add new skill (e.g. Kubernetes, Terraform)" required>
+            <button class="btn btn-primary" type="submit">+ Add Skill</button>
+          </form>
+          <div id="skills-crud-list" class="skills-crud-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: Credentials -->
+      <section id="tab-credentials" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Certification, Education &amp; Community</h2>
+            <p class="panel-sub">Manage credentials, degrees, and community leadership highlights.</p>
+          </div>
+          <button id="btn-add-credential" class="btn btn-primary" type="button">+ Add Item</button>
+        </div>
+        <div id="credentials-crud-list" class="crud-list"></div>
+      </section>
+
+      <!-- TAB: Community Talks -->
+      <section id="tab-talks" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Community Talks &amp; Events</h2>
+            <p class="panel-sub">Inspect currently uploaded event photos first, then add or replace images in <code>images/events/&lt;slug&gt;/</code>.</p>
+          </div>
+        </div>
+        <div class="panel-card">
+          <h3>Currently Uploaded / Saved Events &amp; Talks</h3>
+          <div id="talks-uploaded-summary" class="uploaded-summary-grid" style="margin-bottom:14px"></div>
+          <div id="talks-crud-list" class="crud-list"></div>
+        </div>
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>Add / Upload New Event or Talk</h3>
+              <p class="help-text" style="margin:4px 0 0">Creates a new event card and uploads its photo into <code>images/events/&lt;event-slug&gt;/</code>.</p>
+            </div>
+            <button id="btn-add-talk" class="btn btn-primary" type="button">+ Add / Upload New Talk</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: SEO, Audit & Sitemap -->
+      <section id="tab-seo" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>SEO, Audit &amp; Sitemap</h2>
+            <p class="panel-sub">Preview Google SERP appearance, audit missing alt-text or broken links, edit JSON-LD, and export <code>sitemap.xml</code>.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Google Search Snippet Preview</h3>
+          <div class="serp-preview">
+            <div id="serp-url" class="serp-url">https://pratikmule127.github.io/</div>
+            <div id="serp-title" class="serp-title">Pratik Mule – Cloud Engineer &amp; Linux Administrator</div>
+            <div id="serp-desc" class="serp-desc">Pratik Mule is a Cloud Engineer...</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head-row">
+            <h3>Live SEO &amp; Image Alt-Text Checklist</h3>
+            <button id="btn-rerun-audit" class="btn btn-secondary btn-sm" type="button">Refresh Audit</button>
+          </div>
+          <div id="seo-audit-list" class="audit-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Core Meta Tags</h3>
+          <div class="field">
+            <label for="seo-title">Page &lt;title&gt; <span id="seo-title-len" class="char-count"></span></label>
+            <input id="seo-title" type="text">
+          </div>
+          <div class="field">
+            <label for="seo-desc">Meta Description <span id="seo-desc-len" class="char-count"></span></label>
+            <textarea id="seo-desc" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="seo-keywords">Meta Keywords (comma-separated)</label>
+            <textarea id="seo-keywords" rows="2"></textarea>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="seo-canonical">Canonical URL</label>
+              <input id="seo-canonical" type="url">
+            </div>
+            <div class="field">
+              <label for="seo-robots">Robots Directive</label>
+              <input id="seo-robots" type="text">
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="seo-author">Meta Author</label>
+              <input id="seo-author" type="text">
+            </div>
+            <div class="field">
+              <label for="seo-domain-verify">Pinterest Domain Verify (p:domain_verify)</label>
+              <input id="seo-domain-verify" type="text">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Open Graph &amp; Twitter / X Cards</h3>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="seo-og-title">og:title</label>
+              <input id="seo-og-title" type="text">
+            </div>
+            <div class="field">
+              <label for="seo-og-url">og:url</label>
+              <input id="seo-og-url" type="url">
+            </div>
+          </div>
+          <div class="field">
+            <label for="seo-og-desc">og:description</label>
+            <textarea id="seo-og-desc" rows="2"></textarea>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="seo-og-image">og:image</label>
+              <input id="seo-og-image" type="url">
+            </div>
+            <div class="field">
+              <label for="seo-og-image-alt">og:image:alt</label>
+              <input id="seo-og-image-alt" type="text">
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="seo-tw-title">twitter:title</label>
+              <input id="seo-tw-title" type="text">
+            </div>
+            <div class="field">
+              <label for="seo-tw-image">twitter:image</label>
+              <input id="seo-tw-image" type="url">
+            </div>
+          </div>
+          <div class="field">
+            <label for="seo-tw-desc">twitter:description</label>
+            <input id="seo-tw-desc" type="text">
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head-row">
+            <h3>JSON-LD Structured Data (Schema.org)</h3>
+            <button id="btn-ld-touch-date" class="btn btn-secondary btn-sm" type="button">Set dateModified = Now</button>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ld-name">Person Name</label>
+              <input id="ld-name" type="text">
+            </div>
+            <div class="field">
+              <label for="ld-job">Job Title</label>
+              <input id="ld-job" type="text">
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ld-identifier">Wikidata Identifier</label>
+              <input id="ld-identifier" type="text">
+            </div>
+            <div class="field">
+              <label for="ld-modified">dateModified (ISO-8601)</label>
+              <input id="ld-modified" type="text">
+            </div>
+          </div>
+          <div class="field">
+            <label for="ld-desc">Person Description</label>
+            <textarea id="ld-desc" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="ld-alt-names">alternateName (comma-separated)</label>
+            <input id="ld-alt-names" type="text">
+          </div>
+          <div class="field-grid-3">
+            <div class="field">
+              <label for="ld-locality">City / Locality</label>
+              <input id="ld-locality" type="text">
+            </div>
+            <div class="field">
+              <label for="ld-region">State / Region</label>
+              <input id="ld-region" type="text">
+            </div>
+            <div class="field">
+              <label for="ld-country">Country Code</label>
+              <input id="ld-country" type="text">
+            </div>
+          </div>
+          <div class="field">
+            <label for="ld-knows-about">knowsAbout (comma-separated)</label>
+            <textarea id="ld-knows-about" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="ld-same-as">sameAs URLs (one per line)</label>
+            <textarea id="ld-same-as" rows="4"></textarea>
+          </div>
+          <div class="field">
+            <label for="footer-text-input">Footer Copyright Text</label>
+            <input id="footer-text-input" type="text">
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head-row">
+            <h3>Auto-Generated sitemap.xml</h3>
+            <div class="btn-row">
+              <button id="btn-download-sitemap" class="btn btn-secondary btn-sm" type="button">Download sitemap.xml</button>
+              <button id="btn-gh-commit-sitemap" class="btn btn-primary btn-sm" type="button" hidden>Commit sitemap.xml</button>
+            </div>
+          </div>
+          <textarea id="sitemap-preview" class="mono-area" rows="8" readonly></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 2-Step Destructive Confirmation Modal -->
+<div id="confirm-modal" class="confirm-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="confirm-dialog">
+    <div class="confirm-head">
+      <span class="badge badge-danger">Destructive Action</span>
+      <h3 id="confirm-title">Confirm Deletion</h3>
+    </div>
+    <p id="confirm-step1-msg" class="confirm-msg"></p>
+    <div id="confirm-step2-box" class="confirm-step2" hidden>
+      <p id="confirm-step2-msg" class="warn-note"></p>
+      <div id="confirm-type-wrap" class="field" style="margin-top:10px" hidden>
+        <label for="confirm-type-input">Type <code>DELETE</code> to confirm permanent removal:</label>
+        <input id="confirm-type-input" type="text" autocomplete="off" placeholder="DELETE">
+      </div>
+    </div>
+    <div class="confirm-actions">
+      <button id="confirm-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+      <button id="confirm-next-btn" type="button" class="btn btn-danger-ghost">Continue →</button>
+      <button id="confirm-final-btn" type="button" class="btn btn-danger" hidden>Yes, Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

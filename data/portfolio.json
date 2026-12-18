@@ -1,0 +1,422 @@
+{
+  "seo": {
+    "domainVerify": "1860b54fe4e99a40bce20306de948a8d",
+    "title": "Pratik Mule – Cloud Engineer & Linux Administrator",
+    "description": "Pratik Mule is a Cloud Engineer, RHCSA Linux Administrator and photographer from Chhatrapati Sambhajinagar, and founder of Nexvelor.",
+    "keywords": "Pratik Mule, Pratik Sudhakar Mule, pratikmule127, LearnWithPratik, Nexvelor, Nexvelor Cloud, Linux Administrator, Cloud Engineer, RHCSA, Photographer, LinuxLab, DB PracticeLab, Sanskrit AI, Chhatrapati Sambhajinagar",
+    "author": "Pratik Mule",
+    "robots": "index, follow, max-image-preview:large, max-snippet:-1",
+    "canonical": "https://pratikmule127.github.io/",
+    "ogType": "profile",
+    "profileFirstName": "Pratik",
+    "profileLastName": "Mule",
+    "ogTitle": "Pratik Mule – Cloud Engineer, Linux Administrator & Photographer",
+    "ogDescription": "RHCSA Certified Linux Administrator & Cloud Engineer, photographer and founder of Nexvelor. Creator of LinuxLab, DB PracticeLab and Sanskrit AI.",
+    "ogUrl": "https://pratikmule127.github.io/",
+    "ogImage": "https://pratikmule127.github.io/images/profile/pratik-mule.jpeg",
+    "ogImageAlt": "Pratik Mule - Cloud Engineer and Linux Administrator",
+    "twitterCard": "summary_large_image",
+    "twitterTitle": "Pratik Mule – Cloud Engineer & Linux Administrator",
+    "twitterDescription": "Founder of Nexvelor · RHCSA · Proxmox · Docker · Cloudflare · Photography",
+    "twitterImage": "https://pratikmule127.github.io/images/profile/pratik-mule.jpeg",
+    "jsonLd": {
+      "profileId": "https://pratikmule127.github.io/#profile",
+      "personId": "https://pratikmule127.github.io/#pratik",
+      "dateCreated": "2026-01-01T00:00:00+05:30",
+      "dateModified": "2026-12-08T17:00:00+05:30",
+      "identifier": "Q142309355",
+      "name": "Pratik Mule",
+      "alternateName": [
+        "Pratik Sudhakar Mule",
+        "pratikmule127",
+        "LearnWithPratik"
+      ],
+      "description": "Cloud Engineer, Linux Administrator (RHCSA), photographer and Founder of Nexvelor from Chhatrapati Sambhajinagar, Maharashtra, India.",
+      "jobTitle": "Cloud Engineer and Linux Administrator",
+      "url": "https://pratikmule127.github.io/",
+      "worksFor": [
+        {
+          "name": "Citation Builder Pro",
+          "url": ""
+        },
+        {
+          "name": "Nexvelor",
+          "url": "https://app.nexvelor.qzz.io/"
+        }
+      ],
+      "hasCredential": [
+        {
+          "credentialCategory": "degree",
+          "name": "Master of Computer Applications (MCA)"
+        },
+        {
+          "credentialCategory": "certification",
+          "name": "Red Hat Certified System Administrator (RHCSA)"
+        }
+      ],
+      "address": {
+        "addressLocality": "Chhatrapati Sambhajinagar",
+        "addressRegion": "Maharashtra",
+        "addressCountry": "IN"
+      },
+      "images": [
+        "https://pratikmule127.github.io/images/profile/pratik-mule.jpeg",
+        "https://pratikmule127.github.io/images/guest-speaker/pratik-mule-guest-speaker.jpeg"
+      ],
+      "knowsLanguage": [
+        "mr",
+        "hi",
+        "en"
+      ],
+      "knowsAbout": [
+        "Linux Administration",
+        "Red Hat Enterprise Linux (RHEL)",
+        "Proxmox VE",
+        "Docker",
+        "Bash Scripting",
+        "Cloudflare Tunnel",
+        "DevOps",
+        "AWS",
+        "WireGuard",
+        "Self-Hosted Cloud Infrastructure",
+        "Photography"
+      ],
+      "sameAs": [
+        "https://www.wikidata.org/wiki/Q142309355",
+        "https://github.com/pratikmule127",
+        "https://www.linkedin.com/in/pratik-mule",
+        "https://dev.to/pratikmule127",
+        "https://hashnode.com/@pratikmule",
+        "https://pratikmule.hashnode.dev/",
+        "https://www.youtube.com/@LearnWithPratik127",
+        "https://about.me/pratikmule",
+        "https://github.com/nexvelorcloud"
+      ],
+      "websites": [
+        {
+          "name": "LinuxLab",
+          "url": "https://linuxlab.nexvelor.qzz.io/"
+        },
+        {
+          "name": "DB PracticeLab",
+          "url": "https://dblab.nexvelor.qzz.io/"
+        },
+        {
+          "name": "Sanskrit AI",
+          "url": "https://dev.nexvelor.qzz.io/"
+        },
+        {
+          "name": "Nexvelor Cloud",
+          "url": "https://app.nexvelor.qzz.io/"
+        }
+      ]
+    }
+  },
+  "sectionOrder": [
+    {
+      "key": "about",
+      "kind": "core",
+      "label": "About Pratik Mule",
+      "visible": true,
+      "tab": "about"
+    },
+    {
+      "key": "projects",
+      "kind": "core",
+      "label": "Live Projects",
+      "visible": true,
+      "tab": "projects"
+    },
+    {
+      "key": "openSource",
+      "kind": "core",
+      "label": "Open Source Tools",
+      "visible": true,
+      "tab": "tools"
+    },
+    {
+      "key": "blog",
+      "kind": "core",
+      "label": "Blog & Articles",
+      "visible": true,
+      "tab": "blog"
+    },
+    {
+      "key": "photography",
+      "kind": "core",
+      "label": "Photography",
+      "visible": true,
+      "tab": "photography"
+    },
+    {
+      "key": "skills",
+      "kind": "core",
+      "label": "Skills",
+      "visible": true,
+      "tab": "skills"
+    },
+    {
+      "key": "credentials",
+      "kind": "core",
+      "label": "Certifications & Education",
+      "visible": true,
+      "tab": "credentials"
+    },
+    {
+      "key": "talks",
+      "kind": "core",
+      "label": "Community Talks & Sessions",
+      "visible": true,
+      "tab": "talks"
+    }
+  ],
+  "profile": {
+    "name": "Pratik Mule",
+    "headline": "Cloud Engineer · Linux Administrator · Photographer · Founder of Nexvelor",
+    "location": "Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India",
+    "photo": "images/profile/pratik-mule.jpeg",
+    "photoAlt": "Pratik Mule - Cloud Engineer, Linux Administrator & Founder of Nexvelor",
+    "photoTitle": "Pratik Mule",
+    "statusText": "RHCSA Certified · Open to Cloud & Linux Architecture",
+    "socialLinks": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/pratikmule127",
+        "rel": "me"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/pratik-mule",
+        "rel": "me"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@LearnWithPratik127",
+        "rel": "me"
+      },
+      {
+        "label": "Nexvelor Cloud",
+        "url": "https://github.com/nexvelorcloud",
+        "rel": "me"
+      },
+      {
+        "label": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q142309355",
+        "rel": "me"
+      },
+      {
+        "label": "Dev.to",
+        "url": "https://dev.to/pratikmule127",
+        "rel": "me"
+      },
+      {
+        "label": "Hashnode",
+        "url": "https://pratikmule.hashnode.dev/",
+        "rel": "me"
+      },
+      {
+        "label": "About.me",
+        "url": "https://about.me/pratikmule",
+        "rel": "me"
+      }
+    ]
+  },
+  "resume": {
+    "visible": true,
+    "buttonLabel": "Download Resume",
+    "activeId": "",
+    "files": []
+  },
+  "about": {
+    "heading": "About Pratik Mule",
+    "text": "I am **Pratik Mule**, a Linux and cloud engineer who likes to self-host and build infrastructure from scratch. I work as a Linux Administrator at **Citation Builder Pro** and I am building **Nexvelor**, my own venture for cloud infrastructure, self-hosted IT and solutions. I hold a Master of Computer Applications (MCA) degree and the Red Hat Certified System Administrator (RHCSA) certification. I also do photography."
+  },
+  "projects": [
+    {
+      "id": "linuxlab",
+      "title": "LinuxLab",
+      "description": "Free browser-based Linux sandbox by Pratik Mule.",
+      "coverImage": "",
+      "coverAlt": "",
+      "coverTitle": "",
+      "screenshots": [],
+      "liveUrl": "https://linuxlab.nexvelor.qzz.io/",
+      "detailUrl": "linuxlab.html",
+      "detailLabel": "LinuxLab details",
+      "githubUrl": "https://github.com/pratikmule127/linuxlab-online",
+      "blogPosts": [],
+      "youtubeUrl": "",
+      "status": "Live",
+      "tags": [
+        "Linux",
+        "Browser Sandbox",
+        "Containers"
+      ]
+    },
+    {
+      "id": "dblab",
+      "title": "DB PracticeLab",
+      "description": "Practice databases in your browser, built by Pratik Mule.",
+      "coverImage": "",
+      "coverAlt": "",
+      "coverTitle": "",
+      "screenshots": [],
+      "liveUrl": "https://dblab.nexvelor.qzz.io/",
+      "detailUrl": "dblab.html",
+      "detailLabel": "DB PracticeLab details",
+      "githubUrl": "https://github.com/nexvelorcloud/db-practice-lab",
+      "blogPosts": [],
+      "youtubeUrl": "",
+      "status": "Live",
+      "tags": [
+        "Databases",
+        "SQL Terminal",
+        "Browser Lab"
+      ]
+    },
+    {
+      "id": "sanskrit-ai",
+      "title": "Sanskrit AI (संस्कृत AI)",
+      "description": "AI help for Sanskrit: chat, translation, grammar, shloka and transliteration.",
+      "coverImage": "",
+      "coverAlt": "",
+      "coverTitle": "",
+      "screenshots": [],
+      "liveUrl": "https://dev.nexvelor.qzz.io/",
+      "detailUrl": "sanskrit-ai.html",
+      "detailLabel": "Sanskrit AI details",
+      "githubUrl": "",
+      "blogPosts": [],
+      "youtubeUrl": "",
+      "status": "Live",
+      "tags": [
+        "AI Assistant",
+        "Sanskrit",
+        "Multilingual"
+      ]
+    },
+    {
+      "id": "nexvelor-cloud",
+      "title": "Nexvelor Cloud",
+      "description": "Cloud hosting and container platform.",
+      "coverImage": "",
+      "coverAlt": "",
+      "coverTitle": "",
+      "screenshots": [],
+      "liveUrl": "https://app.nexvelor.qzz.io/",
+      "detailUrl": "nexvelor-cloud.html",
+      "detailLabel": "Nexvelor Cloud details",
+      "githubUrl": "",
+      "blogPosts": [],
+      "youtubeUrl": "",
+      "status": "Live",
+      "tags": [
+        "Cloud Hosting",
+        "Containers",
+        "Self-Hosted"
+      ]
+    }
+  ],
+  "openSourceTools": [
+    {
+      "id": "cf-temp-url",
+      "title": "cf-temp-url",
+      "description": "Create temporary public URLs using Cloudflare Tunnel via Bash.",
+      "url": "https://github.com/pratikmule127/cf-temp-url",
+      "tag": "Bash · Cloudflare"
+    },
+    {
+      "id": "log-analyzer",
+      "title": "log-analyzer",
+      "description": "Bash tool that reads Linux system logs and creates an error report.",
+      "url": "https://github.com/pratikmule127/log-analyzer",
+      "tag": "Bash · Linux Logs"
+    },
+    {
+      "id": "zenity-system-monitor",
+      "title": "Zenity System Monitor",
+      "description": "A system monitoring tool for Linux built with Zenity.",
+      "url": "https://github.com/pratikmule127/Zenity_System_Monitoring_Tool",
+      "tag": "Linux · Zenity GUI"
+    }
+  ],
+  "blog": {
+    "heading": "Blog & Articles",
+    "intro": "Technical write-ups on Linux, Proxmox, Docker, self-hosted cloud architecture, and DevOps.",
+    "showWhenEmpty": false,
+    "articles": []
+  },
+  "customSections": [],
+  "photography": {
+    "heading": "Photography by Pratik Mule",
+    "intro": "Alongside Linux and cloud work, I enjoy photography.",
+    "showWhenEmpty": true,
+    "photos": []
+  },
+  "skills": [
+    "Linux / RHEL",
+    "Proxmox VE",
+    "Dell R630 / R730 / R740",
+    "Docker",
+    "CI/CD",
+    "Bash",
+    "Node.js",
+    "Python",
+    "MySQL",
+    "Cloudflare",
+    "Serverless",
+    "AWS (VPC, EC2, IAM)",
+    "WireGuard",
+    "Coolify",
+    "CloudPanel",
+    "ServerAvatar",
+    "Asterisk",
+    "AI Voice Agents"
+  ],
+  "credentials": [
+    {
+      "id": "rhcsa",
+      "title": "RHCSA",
+      "description": "Red Hat Certified System Administrator",
+      "badge": "Certification"
+    },
+    {
+      "id": "mca",
+      "title": "MCA",
+      "description": "Master of Computer Applications",
+      "badge": "Degree"
+    },
+    {
+      "id": "guest-speaker",
+      "title": "Guest Speaker",
+      "description": "Career guidance in IT for students, with ASUDE Foundation.",
+      "badge": "Community"
+    }
+  ],
+  "talks": [
+    {
+      "id": "talk-1",
+      "image": "images/guest-speaker/pratik-mule-guest-speaker.jpeg",
+      "alt": "Pratik Mule Guest Speaker at ASUDE Foundation IT Career Guidance Session",
+      "title": "ASUDE Foundation IT Career Guidance Session",
+      "caption": "Pratik Mule addressing students on IT & Cloud careers with ASUDE Foundation."
+    },
+    {
+      "id": "talk-2",
+      "image": "images/events/pratik-mule-asude-foundation2.jpeg",
+      "alt": "Pratik Mule conducting IT Career Guidance Workshop with ASUDE Foundation",
+      "title": "ASUDE Foundation Career Guidance Workshop",
+      "caption": "Interactive technology and career guidance workshop for 10th-grade students."
+    },
+    {
+      "id": "talk-3",
+      "image": "images/events/pratik-mule-it-career-guidance.jpeg",
+      "alt": "Pratik Mule mentoring students on Software Development and Networking",
+      "title": "Mentoring Students on Software & Cloud",
+      "caption": "Mentoring young minds in software development, Linux, and cloud computing."
+    }
+  ],
+  "footer": {
+    "text": "© 2026 Pratik Mule · Nexvelor · Chhatrapati Sambhajinagar"
+  }
+}
