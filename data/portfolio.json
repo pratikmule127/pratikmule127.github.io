@@ -351,7 +351,15 @@
     "heading": "Photography by Pratik Mule",
     "intro": "Alongside Linux and cloud work, I enjoy photography.",
     "showWhenEmpty": true,
-    "photos": []
+    "photos": [
+      {
+        "id": "photo-1797654947377",
+        "src": "images/photography/20241107-120511.jpg",
+        "alt": "Close-up photo of a turtle resting on a rock",
+        "title": "Turtle Close-Up Photography by Pratik Mule",
+        "caption": "Captured in natural light — photography by Pratik Mule."
+      }
+    ]
   },
   "skills": [
     "Linux / RHEL",
