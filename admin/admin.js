@@ -33,6 +33,13 @@
     "pratik-mule-it-career-guidance4.jpeg": "images/events/pratik-mule-it-career-guidance4.jpeg"
   };
 
+  const PROTECTED_CORE_DETAIL_PAGES = new Set([
+    "linuxlab.html",
+    "dblab.html",
+    "sanskrit-ai.html",
+    "nexvelor-cloud.html"
+  ]);
+
   const DEFAULT_CORE_SECTIONS = [
     { key: "about", kind: "core", label: "About Pratik Mule", visible: true, tab: "about" },
     { key: "projects", kind: "core", label: "Live Projects", visible: true, tab: "projects" },
@@ -794,6 +801,171 @@
     return { "@context": "https://schema.org", "@graph": graph };
   }
 
+  function resolveProjectDetailFile(proj) {
+    const raw = String(proj?.detailUrl || "").trim().replace(/^\/+/, "");
+    if (raw && !/^https?:\/\//i.test(raw) && raw.toLowerCase().endsWith(".html")) {
+      return raw;
+    }
+    return `${slugify(proj?.title, proj?.id || "project")}.html`;
+  }
+
+  function buildProjectDetailHtml(proj, data) {
+    const siteRoot = (data?.seo?.canonical || "https://pratikmule127.github.io/").replace(/\/+$/, "");
+    const detailFile = resolveProjectDetailFile(proj);
+    const pageUrl = `${siteRoot}/${detailFile}`;
+    const titleText = proj.title || "Project";
+    const descText = proj.description || `${titleText} built by Pratik Mule.`;
+    const ogImg = proj.coverImage && !proj.coverImage.startsWith("data:")
+      ? absSiteUrl(proj.coverImage, siteRoot)
+      : (data?.seo?.ogImage || `${siteRoot}/images/profile/pratik-mule.jpeg`);
+    const tags = Array.isArray(proj.tags) ? proj.tags : [];
+    const ytId = extractYouTubeId(proj.youtubeUrl);
+    const shots = Array.isArray(proj.screenshots) ? proj.screenshots.filter((s) => s.src) : [];
+    const blogs = Array.isArray(proj.blogPosts) ? proj.blogPosts.filter((b) => b.url) : [];
+
+    const appSchema = {
+      "@context": "https://schema.org",
+      "@type": proj.githubUrl ? ["SoftwareApplication", "SoftwareSourceCode"] : "SoftwareApplication",
+      name: titleText,
+      url: proj.liveUrl || pageUrl,
+      description: descText,
+      mainEntityOfPage: pageUrl,
+      creator: {
+        "@type": "Person",
+        "@id": `${siteRoot}/#pratik`,
+        name: data?.profile?.name || "Pratik Mule",
+        url: `${siteRoot}/`
+      }
+    };
+    if (proj.githubUrl) appSchema.codeRepository = proj.githubUrl;
+    if (proj.coverImage && !proj.coverImage.startsWith("data:")) {
+      appSchema.image = absSiteUrl(proj.coverImage, siteRoot);
+    }
+
+    const breadcrumbSchema = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: data?.profile?.name || "Pratik Mule", item: `${siteRoot}/` },
+        { "@type": "ListItem", position: 2, name: titleText, item: pageUrl }
+      ]
+    };
+
+    const extraSchemas = [];
+    if (ytId) {
+      extraSchemas.push({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: `${titleText} Demo Video`,
+        description: descText,
+        thumbnailUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${ytId}`,
+        contentUrl: proj.youtubeUrl
+      });
+    }
+
+    const coverBlock = proj.coverImage
+      ? `<div id="detail-cover-wrap" style="margin-top:24px"><img src="${escapeHtml(proj.coverImage)}" alt="${escapeHtml(proj.coverAlt || titleText)}" title="${escapeHtml(proj.coverTitle || titleText)}" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--line);"></div>`
+      : `<div id="detail-cover-wrap" style="margin-top:24px" hidden></div>`;
+
+    const tagsBlock = tags.length
+      ? `<section id="detail-tags-section" class="section"><div class="section-header"><h2>Tech Stack &amp; Highlights</h2><span class="section-kicker">Stack</span></div><ul id="detail-tags" class="tags">${tags.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></section>`
+      : `<section id="detail-tags-section" class="section" hidden><div class="section-header"><h2>Tech Stack &amp; Highlights</h2><span class="section-kicker">Stack</span></div><ul id="detail-tags" class="tags"></ul></section>`;
+
+    const actionButtons = [];
+    if (proj.liveUrl && proj.liveUrl !== "https://") {
+      actionButtons.push(`<a class="btn btn-primary" href="${escapeHtml(proj.liveUrl)}" target="_blank" rel="noopener noreferrer">Open Live ↗</a>`);
+    }
+    if (proj.githubUrl) {
+      actionButtons.push(`<a class="btn btn-secondary" href="${escapeHtml(proj.githubUrl)}" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>`);
+    }
+    blogs.forEach((b) => {
+      actionButtons.push(`<a class="btn btn-secondary" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.title || "Read Blog")} ↗</a>`);
+    });
+    if (ytId) {
+      actionButtons.push(`<button type="button" class="btn btn-secondary" data-yt-id="${escapeHtml(ytId)}" data-yt-title="${escapeHtml(titleText)}">▶ Watch Video</button>`);
+    }
+
+    const shotsHtml = shots
+      .map((s) => `<figure class="card gallery-card"><div class="gallery-media" role="button" tabindex="0" data-lightbox-src="${escapeHtml(s.src)}" data-lightbox-caption="${escapeHtml(s.caption || s.alt || titleText)}"><img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.alt || titleText + " screenshot")}" title="${escapeHtml(s.title || s.caption || "")}" loading="lazy"></div>${s.caption ? `<figcaption>${escapeHtml(s.caption)}</figcaption>` : ""}</figure>`)
+      .join("\n");
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(titleText)} by Pratik Mule</title>
+<meta name="description" content="${escapeHtml(descText)}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="${escapeHtml(pageUrl)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(titleText)} by Pratik Mule">
+<meta property="og:description" content="${escapeHtml(descText)}">
+<meta property="og:url" content="${escapeHtml(pageUrl)}">
+<meta property="og:image" content="${escapeHtml(ogImg)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(titleText)} by Pratik Mule">
+<meta name="twitter:description" content="${escapeHtml(descText)}">
+<meta name="twitter:image" content="${escapeHtml(ogImg)}">
+<script type="application/ld+json">${JSON.stringify(appSchema)}</script>
+<script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
+${extraSchemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n")}
+<link rel="stylesheet" href="assets/css/styles.css">
+<script defer src="assets/js/portfolio.js"></script>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-mark" href="./"><span class="prompt">$</span> pratikmule127</a>
+    <a class="back-link" href="./">← Back to Portfolio</a>
+  </div>
+</div>
+
+<main data-auto-detail="1" data-detail-file="${escapeHtml(detailFile)}" data-project-id="${escapeHtml(proj.id || "")}">
+<header class="detail-hero">
+  <span id="detail-status" class="badge ${statusBadgeClass(proj.status || "Live")}">${escapeHtml(proj.status || "Live Project")}</span>
+  <h1 id="detail-title">${escapeHtml(titleText)}</h1>
+  <p id="detail-role" class="role">${escapeHtml(tags.join(" · ") || "Built by Pratik Mule")}</p>
+  <p class="meta-line">Built by <a href="./">Pratik Mule</a> · Nexvelor</p>
+</header>
+
+${coverBlock}
+
+<section class="detail-overview">
+  <p id="detail-description">${escapeHtml(descText)}</p>
+</section>
+
+${tagsBlock}
+
+<section class="section">
+  <div id="detail-actions" class="detail-actions">
+    ${actionButtons.join("\n    ")}
+  </div>
+</section>
+
+<section id="project-screenshots" class="section" data-project-id="${escapeHtml(proj.id || "")}"${shots.length > 0 ? "" : " hidden"}>
+  <div class="section-header">
+    <h2>Screenshots</h2>
+    <span class="section-kicker">Gallery</span>
+  </div>
+  <div id="detail-screenshots-grid" class="grid gallery-grid">
+    ${shotsHtml}
+  </div>
+</section>
+
+<footer>
+  <a href="./">← All projects by Pratik Mule</a>
+</footer>
+</main>
+
+<div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-label="Image preview"><div class="lightbox-content"><img id="lightbox-img" src="" alt=""><div class="lightbox-bar"><p id="lightbox-caption" class="lightbox-caption"></p><div class="screenshots-modal-nav"><span id="lightbox-counter" class="mute" style="font-size:0.82rem"></span><button id="lightbox-prev" class="lightbox-close" type="button">← Prev</button><button id="lightbox-next" class="lightbox-close" type="button">Next →</button><button id="lightbox-close" class="lightbox-close" type="button">Close ✕</button></div></div></div></div>
+<div id="video-modal" class="lightbox" aria-hidden="true" role="dialog" aria-label="Video player"><div class="lightbox-content"><div id="video-frame-wrap" class="video-frame-wrap"></div><div class="lightbox-bar"><p id="video-modal-title" class="lightbox-caption"></p><button id="video-modal-close" class="lightbox-close" type="button">Close ✕</button></div></div></div>
+</body>
+</html>
+`;
+  }
+
   function statusBadgeClass(status) {
     const s = String(status || "").toLowerCase();
     if (s === "live") return "badge-live";
@@ -1176,8 +1348,18 @@ ${orderedSectionsHtml}
           <div class="field"><label>GitHub Repo URL</label><input type="url" data-k="githubUrl" value="${escapeHtml(proj.githubUrl || "")}" placeholder="https://github.com/..."></div>
         </div>
         <div class="field-grid-2">
-          <div class="field"><label>Detail Page Link</label><input type="text" data-k="detailUrl" value="${escapeHtml(proj.detailUrl || "")}" placeholder="linuxlab.html"></div>
-          <div class="field"><label>Detail Button Label</label><input type="text" data-k="detailLabel" value="${escapeHtml(proj.detailLabel || "")}"></div>
+          <div class="field">
+            <label>Detail Page Link <span class="char-count">${PROTECTED_CORE_DETAIL_PAGES.has((proj.detailUrl || "").trim()) ? "Core Page (Protected)" : "Auto-generated on GitHub Commit"}</span></label>
+            <div class="inline-helper" style="margin-top:0">
+              <input type="text" data-k="detailUrl" value="${escapeHtml(proj.detailUrl || "")}" placeholder="${escapeHtml(slugify(proj.title, "project"))}.html">
+              <button type="button" class="btn btn-secondary btn-sm" data-auto-slug title="Fill <slug>.html">Auto .html</button>
+            </div>
+          </div>
+          <div class="field"><label>Detail Button Label</label><input type="text" data-k="detailLabel" value="${escapeHtml(proj.detailLabel || "")}" placeholder="View Details"></div>
+        </div>
+        <div class="btn-row" style="margin-bottom:14px">
+          <button type="button" class="btn btn-secondary btn-sm" data-dl-detail>Download ${escapeHtml(resolveProjectDetailFile(proj))}</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-sync-detail${session?.mode === "github" ? "" : " hidden"}>Commit ${escapeHtml(resolveProjectDetailFile(proj))} to GitHub</button>
         </div>
         <div class="field-grid-2">
           <div class="field">
@@ -1327,6 +1509,29 @@ ${orderedSectionsHtml}
         proj.blogPosts.push({ title: "Read Blog Post", url: "https://" });
         renderBlogs();
         onEdit();
+      });
+
+      card.querySelector("[data-auto-slug]")?.addEventListener("click", () => {
+        const autoFile = `${slugify(proj.title, proj.id || "project")}.html`;
+        proj.detailUrl = autoFile;
+        card.querySelector('input[data-k="detailUrl"]').value = autoFile;
+        if (!proj.detailLabel) {
+          proj.detailLabel = `${proj.title || "Project"} details`;
+          card.querySelector('input[data-k="detailLabel"]').value = proj.detailLabel;
+        }
+        onEdit();
+        showToast(`Set detailUrl to ${autoFile}`);
+      });
+
+      card.querySelector("[data-dl-detail]")?.addEventListener("click", () => {
+        const file = resolveProjectDetailFile(proj);
+        downloadFile(file, buildProjectDetailHtml(proj, state), "text/html");
+        showToast(`Downloaded ${file}`);
+      });
+
+      card.querySelector("[data-sync-detail]")?.addEventListener("click", () => {
+        const file = resolveProjectDetailFile(proj);
+        publishTextFile(file, buildProjectDetailHtml(proj, state));
       });
 
       card.querySelectorAll("input[data-k], textarea[data-k], select[data-k]").forEach((inp) => {
@@ -2597,8 +2802,8 @@ ${orderedSectionsHtml}
       reader.readAsText(file);
     });
 
-    $("btn-publish-gh").addEventListener("click", () => publishTextFile("data/portfolio.json", JSON.stringify(state, null, 2) + "\n"));
-    $("btn-gh-commit-json").addEventListener("click", () => publishTextFile("data/portfolio.json", JSON.stringify(state, null, 2) + "\n"));
+    $("btn-publish-gh").addEventListener("click", () => publishPortfolioBundle());
+    $("btn-gh-commit-json").addEventListener("click", () => publishPortfolioBundle());
     $("btn-gh-commit-html").addEventListener("click", () => publishTextFile("index.html", buildStaticIndexHtml(state)));
 
     document.querySelectorAll("#section-nav .nav-item").forEach((btn) => {
@@ -2615,6 +2820,60 @@ ${orderedSectionsHtml}
       $("login-view").classList.remove("hidden");
       showToast("Logged out and cleared GitHub token from sessionStorage");
     });
+  }
+
+  async function publishPortfolioBundle() {
+    if (!session || session.mode !== "github") {
+      showToast("Connect via GitHub Sync Mode first.");
+      return;
+    }
+    const jsonContent = JSON.stringify(state, null, 2) + "\n";
+    const localImgs = getLocalImagesMap();
+    const localFiles = getLocalFilesMap();
+    const unuploaded = [...Object.keys(localImgs), ...Object.keys(localFiles)].filter((fn) => jsonContent.includes(fn));
+    if (unuploaded.length) {
+      showToast(`Warning: Local-only asset(s) (${unuploaded.join(", ")}) are only in localStorage. Re-upload them in GitHub Sync Mode first.`);
+      return;
+    }
+
+    const baseMsg = $("gh-commit-msg").value.trim() || "chore: update portfolio via admin CMS";
+    const resultBox = $("gh-sync-result");
+    const committed = [];
+
+    try {
+      showToast("Publishing data/portfolio.json & new project detail pages...");
+      await commitToGitHubRaw("data/portfolio.json", utf8ToBase64(jsonContent), baseMsg);
+      committed.push("data/portfolio.json");
+
+      for (const proj of state.projects || []) {
+        const rawDetail = String(proj.detailUrl || "").trim().replace(/^\/+/, "");
+        if (
+          rawDetail &&
+          !/^https?:\/\//i.test(rawDetail) &&
+          rawDetail.toLowerCase().endsWith(".html") &&
+          !PROTECTED_CORE_DETAIL_PAGES.has(rawDetail)
+        ) {
+          await commitToGitHubRaw(rawDetail, utf8ToBase64(buildProjectDetailHtml(proj, state)), `feat: generate ${rawDetail} via admin CMS`);
+          committed.push(rawDetail);
+        }
+      }
+
+      await commitToGitHubRaw("sitemap.xml", utf8ToBase64(generateSitemapXml(state)), "chore: sync sitemap.xml via admin CMS");
+      committed.push("sitemap.xml");
+
+      saveDraft(true);
+      if (resultBox) {
+        resultBox.hidden = false;
+        resultBox.innerHTML = `Committed: ${committed.map((f) => `<code>${escapeHtml(f)}</code>`).join(", ")}`;
+      }
+      showToast(`Published ${committed.length} file(s) to GitHub!`);
+    } catch (err) {
+      if (resultBox) {
+        resultBox.hidden = false;
+        resultBox.textContent = "Sync error: " + err.message;
+      }
+      showToast("GitHub Sync failed: " + err.message);
+    }
   }
 
   async function publishTextFile(repoPath, content) {

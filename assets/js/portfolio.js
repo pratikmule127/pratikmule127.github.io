@@ -861,28 +861,104 @@
 
   function renderDetailProjectScreenshots(data) {
     const host = document.getElementById("project-screenshots");
-    if (!host || !data) return;
-    const pid = host.dataset.projectId;
-    const proj = (data.projects || []).find((p) => p.id === pid);
+    const autoMain = document.querySelector("main[data-auto-detail]");
+    if (!data) return;
+
+    const currentFile = (autoMain?.dataset.detailFile || location.pathname.split("/").pop() || "").replace(/^\/+/, "");
+    const pid = host?.dataset.projectId || autoMain?.dataset.projectId || "";
+    const proj = (data.projects || []).find(
+      (p) => (pid && p.id === pid) || (currentFile && p.detailUrl && p.detailUrl.replace(/^\/+/, "") === currentFile)
+    );
     if (!proj) return;
 
-    const shots = Array.isArray(proj.screenshots) ? proj.screenshots.filter((s) => resolveMediaSrc(s.src)) : [];
-    const grid = document.getElementById("detail-screenshots-grid");
-    if (grid && shots.length > 0) {
-      host.hidden = false;
-      grid.innerHTML = shots
-        .map((shot) => {
-          const resolved = resolveMediaSrc(shot.src);
-          return `
-            <figure class="card gallery-card">
-              <div class="gallery-media" role="button" tabindex="0" data-lightbox-src="${escapeHtml(resolved)}" data-lightbox-caption="${escapeHtml(shot.caption || shot.alt || proj.title)}">
-                <img src="${escapeHtml(resolved)}" alt="${escapeHtml(shot.alt || proj.title + " screenshot")}" title="${escapeHtml(shot.title || shot.caption || "")}" loading="lazy">
-              </div>
-              ${shot.caption ? `<figcaption>${escapeHtml(shot.caption)}</figcaption>` : ""}
-            </figure>
-          `;
-        })
-        .join("");
+    if (autoMain) {
+      const siteRoot = (data.seo?.canonical || "https://pratikmule127.github.io/").replace(/\/+$/, "");
+      const pageUrl = `${siteRoot}/${currentFile || proj.detailUrl || ""}`;
+      document.title = `${proj.title} by Pratik Mule`;
+      updateMeta("name", "description", proj.description || "");
+      updateMeta("property", "og:title", `${proj.title} by Pratik Mule`);
+      updateMeta("property", "og:description", proj.description || "");
+      updateMeta("property", "og:url", pageUrl);
+
+      const statusEl = document.getElementById("detail-status");
+      if (statusEl) {
+        statusEl.textContent = proj.status || "Live Project";
+        statusEl.className = `badge ${statusBadgeClass(proj.status || "Live")}`;
+      }
+      const titleEl = document.getElementById("detail-title");
+      if (titleEl) titleEl.textContent = proj.title;
+
+      const roleEl = document.getElementById("detail-role");
+      if (roleEl && Array.isArray(proj.tags) && proj.tags.length) {
+        roleEl.textContent = proj.tags.join(" · ");
+      }
+
+      const coverWrap = document.getElementById("detail-cover-wrap");
+      const coverSrc = resolveMediaSrc(proj.coverImage);
+      if (coverWrap) {
+        if (coverSrc) {
+          coverWrap.hidden = false;
+          coverWrap.innerHTML = `<img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(proj.coverAlt || proj.title)}" title="${escapeHtml(proj.coverTitle || proj.title)}" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--line);">`;
+        } else {
+          coverWrap.hidden = true;
+        }
+      }
+
+      const descEl = document.getElementById("detail-description");
+      if (descEl && proj.description) descEl.textContent = proj.description;
+
+      const tagsSection = document.getElementById("detail-tags-section");
+      const tagsList = document.getElementById("detail-tags");
+      if (tagsList) {
+        if (Array.isArray(proj.tags) && proj.tags.length) {
+          if (tagsSection) tagsSection.hidden = false;
+          tagsList.innerHTML = proj.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+        } else if (tagsSection) {
+          tagsSection.hidden = true;
+        }
+      }
+
+      const actionsEl = document.getElementById("detail-actions");
+      if (actionsEl) {
+        const btns = [];
+        if (proj.liveUrl && isSafeUrl(proj.liveUrl) && proj.liveUrl !== "https://") {
+          btns.push(`<a class="btn btn-primary" href="${safeHref(proj.liveUrl)}"${externalAttrs(proj.liveUrl)}>Open Live ↗</a>`);
+        }
+        if (proj.githubUrl && isSafeUrl(proj.githubUrl)) {
+          btns.push(`<a class="btn btn-secondary" href="${safeHref(proj.githubUrl)}"${externalAttrs(proj.githubUrl)}>Source on GitHub ↗</a>`);
+        }
+        (proj.blogPosts || []).forEach((post) => {
+          if (post?.url && isSafeUrl(post.url)) {
+            btns.push(`<a class="btn btn-secondary" href="${safeHref(post.url)}"${externalAttrs(post.url)}>${escapeHtml(post.title || "Read Blog")} ↗</a>`);
+          }
+        });
+        const ytId = extractYouTubeId(proj.youtubeUrl);
+        if (ytId) {
+          btns.push(`<button type="button" class="btn btn-secondary" data-yt-id="${escapeHtml(ytId)}" data-yt-title="${escapeHtml(proj.title)}">▶ Watch Video</button>`);
+        }
+        actionsEl.innerHTML = btns.join("\n");
+      }
+    }
+
+    if (host) {
+      const shots = Array.isArray(proj.screenshots) ? proj.screenshots.filter((s) => resolveMediaSrc(s.src)) : [];
+      const grid = document.getElementById("detail-screenshots-grid");
+      if (grid && shots.length > 0) {
+        host.hidden = false;
+        grid.innerHTML = shots
+          .map((shot) => {
+            const resolved = resolveMediaSrc(shot.src);
+            return `
+              <figure class="card gallery-card">
+                <div class="gallery-media" role="button" tabindex="0" data-lightbox-src="${escapeHtml(resolved)}" data-lightbox-caption="${escapeHtml(shot.caption || shot.alt || proj.title)}">
+                  <img src="${escapeHtml(resolved)}" alt="${escapeHtml(shot.alt || proj.title + " screenshot")}" title="${escapeHtml(shot.title || shot.caption || "")}" loading="lazy">
+                </div>
+                ${shot.caption ? `<figcaption>${escapeHtml(shot.caption)}</figcaption>` : ""}
+              </figure>
+            `;
+          })
+          .join("");
+      }
     }
     bindModals();
   }
@@ -1124,7 +1200,7 @@
   async function init() {
     bindModals();
     const isHome = Boolean(document.getElementById("projects-grid"));
-    const isDetail = Boolean(document.getElementById("project-screenshots"));
+    const isDetail = Boolean(document.getElementById("project-screenshots") || document.querySelector("main[data-auto-detail]"));
     if (!isHome && !isDetail) return;
 
     let data = null;
