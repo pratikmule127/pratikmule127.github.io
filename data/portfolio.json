@@ -315,6 +315,29 @@
         "Containers",
         "Self-Hosted"
       ]
+    },
+    {
+      "id": "proj-1797675122076",
+      "title": "All in One Search",
+      "description": "A single search box that opens your query across countries, search engines, AI tools and social platforms in one click. Includes country mode, exact phrase search, language selection and a separate Security / OSINT panel (VirusTotal, URLScan, crt.sh, Shodan, WHOIS) for authorized domain and IP checks. Runs fully in the browser and does not store any data.",
+      "coverImage": "images/projects/all-in-one-search/cover/all-in-one-search.png",
+      "coverAlt": "All in One Search dashboard with country, search engine, AI and social profile search options",
+      "coverTitle": "All in One Search - multi-search tool",
+      "screenshots": [],
+      "liveUrl": "https://search.nexvelor.qzz.io/",
+      "detailUrl": "all-in-one-search.html",
+      "detailLabel": "View Details",
+      "githubUrl": "",
+      "blogPosts": [],
+      "youtubeUrl": "",
+      "status": "Live",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "OSINT",
+        "Search Tools"
+      ]
     }
   ],
   "openSourceTools": [
