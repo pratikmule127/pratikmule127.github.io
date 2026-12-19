@@ -8,6 +8,14 @@
   let localImagesCache = null;
   let localFilesCache = null;
 
+  const ROOT_PREFIX = (() => {
+    const script = document.querySelector('script[src*="assets/js/portfolio.js"]');
+    const src = script ? script.getAttribute("src") || "" : "";
+    const idx = src.indexOf("assets/js/portfolio.js");
+    if (idx > 0) return src.slice(0, idx);
+    return location.pathname.includes("/projects/html/") ? "../../" : "";
+  })();
+
   const LEGACY_IMAGE_MAP = {
     "pratik-mule.jpeg": "images/profile/pratik-mule.jpeg",
     "pratik-mule-guest-speaker.jpeg": "images/guest-speaker/pratik-mule-guest-speaker.jpeg",
@@ -81,15 +89,27 @@
     return isSafeUrl(url) ? escapeHtml(url.trim()) : "#";
   }
 
+  function normalizeAssetPath(pathStr) {
+    if (!pathStr) return "";
+    let s = String(pathStr).trim();
+    if (LEGACY_IMAGE_MAP[s]) s = LEGACY_IMAGE_MAP[s];
+    const covMatch = s.match(/^images\/projects\/[^/]+\/cover\/(.+)$/);
+    if (covMatch) s = `projects/images/cover/${covMatch[1]}`;
+    const shotMatch = s.match(/^images\/projects\/[^/]+\/screenshots\/(.+)$/);
+    if (shotMatch) s = `projects/images/screenshots/${shotMatch[1]}`;
+    return s;
+  }
+
   function resolveMediaSrc(src) {
     if (!src) return "";
-    const trimmed = String(src).trim();
-    const mapped = LEGACY_IMAGE_MAP[trimmed] || trimmed;
+    const mapped = normalizeAssetPath(src);
     const localMap = getLocalImagesMap();
     if (localMap[mapped] && isSafeUrl(localMap[mapped])) {
       return localMap[mapped];
     }
-    return isSafeUrl(mapped) ? mapped : "";
+    if (!isSafeUrl(mapped)) return "";
+    if (/^(https?:\/\/|data:|\/|\.\.\/)/i.test(mapped)) return mapped;
+    return `${ROOT_PREFIX}${mapped}`;
   }
 
   function resolveFileSrc(path) {
@@ -99,7 +119,17 @@
     if (localMap[trimmed] && isSafeUrl(localMap[trimmed])) {
       return localMap[trimmed];
     }
-    return isSafeUrl(trimmed) ? trimmed : "";
+    if (!isSafeUrl(trimmed)) return "";
+    if (/^(https?:\/\/|data:|\/|\.\.\/)/i.test(trimmed)) return trimmed;
+    return `${ROOT_PREFIX}${trimmed}`;
+  }
+
+  function normalizeDetailHref(detailUrl) {
+    if (!detailUrl) return "";
+    const s = String(detailUrl).trim();
+    if (/^(https?:\/\/|\/|\.\.\/|projects\/html\/)/i.test(s)) return s;
+    if (s.toLowerCase().endsWith(".html") && !s.includes("/")) return `projects/html/${s}`;
+    return s;
   }
 
   function isExternalUrl(url) {
@@ -588,7 +618,8 @@
           const title = escapeHtml(proj.title);
           const desc = escapeHtml(proj.description);
           const liveUrl = safeHref(proj.liveUrl);
-          const detailUrl = proj.detailUrl ? safeHref(proj.detailUrl) : "";
+          const detailNorm = normalizeDetailHref(proj.detailUrl);
+          const detailUrl = detailNorm ? safeHref(detailNorm) : "";
           const detailLabel = escapeHtml(proj.detailLabel || `${proj.title} details`);
           const status = proj.status
             ? `<span class="badge ${statusBadgeClass(proj.status)}">${escapeHtml(proj.status)}</span>`
@@ -865,10 +896,13 @@
     if (!data) return;
 
     const currentFile = (autoMain?.dataset.detailFile || location.pathname.split("/").pop() || "").replace(/^\/+/, "");
+    const currentBase = currentFile.split("/").pop();
     const pid = host?.dataset.projectId || autoMain?.dataset.projectId || "";
-    const proj = (data.projects || []).find(
-      (p) => (pid && p.id === pid) || (currentFile && p.detailUrl && p.detailUrl.replace(/^\/+/, "") === currentFile)
-    );
+    const proj = (data.projects || []).find((p) => {
+      if (pid && p.id === pid) return true;
+      const d = (p.detailUrl || "").replace(/^\/+/, "");
+      return Boolean(currentBase && d && (d === currentFile || d.split("/").pop() === currentBase));
+    });
     if (!proj) return;
 
     if (autoMain) {
@@ -1215,7 +1249,7 @@
 
     if (!data) {
       try {
-        const res = await fetch(`data/portfolio.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${ROOT_PREFIX}data/portfolio.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) data = await res.json();
       } catch (err) {
         console.warn("Portfolio JSON fallback active:", err);

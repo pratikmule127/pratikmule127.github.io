@@ -17,7 +17,9 @@
     "images/events/pratik-mule-it-career-guidance.jpeg",
     "images/events/pratik-mule-it-career-guidance2.jpeg",
     "images/events/pratik-mule-it-career-guidance3.jpeg",
-    "images/events/pratik-mule-it-career-guidance4.jpeg"
+    "images/events/pratik-mule-it-career-guidance4.jpeg",
+    "images/photography/20241107-120511.jpg",
+    "projects/images/cover/all-in-one-search.png"
   ];
 
   const LEGACY_IMAGE_MAP = {
@@ -34,10 +36,10 @@
   };
 
   const PROTECTED_CORE_DETAIL_PAGES = new Set([
-    "linuxlab.html",
-    "dblab.html",
-    "sanskrit-ai.html",
-    "nexvelor-cloud.html"
+    "projects/html/linuxlab.html",
+    "projects/html/dblab.html",
+    "projects/html/sanskrit-ai.html",
+    "projects/html/nexvelor-cloud.html"
   ]);
 
   const DEFAULT_CORE_SECTIONS = [
@@ -53,11 +55,12 @@
 
   const IMAGE_FOLDERS = [
     ["auto", "Auto (context subfolder)"],
+    ["projects/images/cover", "projects/images/cover/"],
+    ["projects/images/screenshots", "projects/images/screenshots/"],
     ["images/profile", "images/profile/"],
     ["images/photography", "images/photography/"],
     ["images/events", "images/events/"],
     ["images/guest-speaker", "images/guest-speaker/"],
-    ["images/projects", "images/projects/"],
     ["images/blog", "images/blog/"],
     ["custom", "Custom subfolder inside images/…"]
   ];
@@ -804,9 +807,17 @@
   function resolveProjectDetailFile(proj) {
     const raw = String(proj?.detailUrl || "").trim().replace(/^\/+/, "");
     if (raw && !/^https?:\/\//i.test(raw) && raw.toLowerCase().endsWith(".html")) {
-      return raw;
+      return raw.startsWith("projects/html/") ? raw : `projects/html/${raw.split("/").pop()}`;
     }
-    return `${slugify(proj?.title, proj?.id || "project")}.html`;
+    return `projects/html/${slugify(proj?.title, proj?.id || "project")}.html`;
+  }
+
+  function detailRelativePath(p) {
+    if (!p) return "";
+    const s = String(p).trim();
+    if (/^(https?:\/\/|data:|\/|\.\.\/)/i.test(s)) return s;
+    if (s.startsWith("projects/")) return `../${s.slice("projects/".length)}`;
+    return `../../${s}`;
   }
 
   function buildProjectDetailHtml(proj, data) {
@@ -865,7 +876,7 @@
     }
 
     const coverBlock = proj.coverImage
-      ? `<div id="detail-cover-wrap" style="margin-top:24px"><img src="${escapeHtml(proj.coverImage)}" alt="${escapeHtml(proj.coverAlt || titleText)}" title="${escapeHtml(proj.coverTitle || titleText)}" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--line);"></div>`
+      ? `<div id="detail-cover-wrap" style="margin-top:24px"><img src="${escapeHtml(detailRelativePath(proj.coverImage))}" alt="${escapeHtml(proj.coverAlt || titleText)}" title="${escapeHtml(proj.coverTitle || titleText)}" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--line);"></div>`
       : `<div id="detail-cover-wrap" style="margin-top:24px" hidden></div>`;
 
     const tagsBlock = tags.length
@@ -887,7 +898,7 @@
     }
 
     const shotsHtml = shots
-      .map((s) => `<figure class="card gallery-card"><div class="gallery-media" role="button" tabindex="0" data-lightbox-src="${escapeHtml(s.src)}" data-lightbox-caption="${escapeHtml(s.caption || s.alt || titleText)}"><img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.alt || titleText + " screenshot")}" title="${escapeHtml(s.title || s.caption || "")}" loading="lazy"></div>${s.caption ? `<figcaption>${escapeHtml(s.caption)}</figcaption>` : ""}</figure>`)
+      .map((s) => `<figure class="card gallery-card"><div class="gallery-media" role="button" tabindex="0" data-lightbox-src="${escapeHtml(detailRelativePath(s.src))}" data-lightbox-caption="${escapeHtml(s.caption || s.alt || titleText)}"><img src="${escapeHtml(detailRelativePath(s.src))}" alt="${escapeHtml(s.alt || titleText + " screenshot")}" title="${escapeHtml(s.title || s.caption || "")}" loading="lazy"></div>${s.caption ? `<figcaption>${escapeHtml(s.caption)}</figcaption>` : ""}</figure>`)
       .join("\n");
 
     return `<!doctype html>
@@ -911,14 +922,14 @@
 <script type="application/ld+json">${JSON.stringify(appSchema)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
 ${extraSchemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n")}
-<link rel="stylesheet" href="assets/css/styles.css">
-<script defer src="assets/js/portfolio.js"></script>
+<link rel="stylesheet" href="../../assets/css/styles.css">
+<script defer src="../../assets/js/portfolio.js"></script>
 </head>
 <body>
 <div class="topbar">
   <div class="topbar-inner">
-    <a class="brand-mark" href="./"><span class="prompt">$</span> pratikmule127</a>
-    <a class="back-link" href="./">← Back to Portfolio</a>
+    <a class="brand-mark" href="../../index.html"><span class="prompt">$</span> pratikmule127</a>
+    <a class="back-link" href="../../index.html">← Back to Portfolio</a>
   </div>
 </div>
 
@@ -927,7 +938,7 @@ ${extraSchemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s
   <span id="detail-status" class="badge ${statusBadgeClass(proj.status || "Live")}">${escapeHtml(proj.status || "Live Project")}</span>
   <h1 id="detail-title">${escapeHtml(titleText)}</h1>
   <p id="detail-role" class="role">${escapeHtml(tags.join(" · ") || "Built by Pratik Mule")}</p>
-  <p class="meta-line">Built by <a href="./">Pratik Mule</a> · Nexvelor</p>
+  <p class="meta-line">Built by <a href="../../index.html">Pratik Mule</a> · Nexvelor</p>
 </header>
 
 ${coverBlock}
@@ -955,7 +966,7 @@ ${tagsBlock}
 </section>
 
 <footer>
-  <a href="./">← All projects by Pratik Mule</a>
+  <a href="../../index.html">← All projects by Pratik Mule</a>
 </footer>
 </main>
 
@@ -1160,14 +1171,16 @@ ${orderedSectionsHtml}
     const today = new Date().toISOString().slice(0, 10);
     const urls = new Set([
       `${base}/`,
-      `${base}/dblab.html`,
-      `${base}/linuxlab.html`,
-      `${base}/nexvelor-cloud.html`,
-      `${base}/sanskrit-ai.html`
+      `${base}/projects/html/dblab.html`,
+      `${base}/projects/html/linuxlab.html`,
+      `${base}/projects/html/nexvelor-cloud.html`,
+      `${base}/projects/html/sanskrit-ai.html`
     ]);
     (data.projects || []).forEach((p) => {
       if (p.detailUrl && !/^https?:\/\//i.test(p.detailUrl) && !p.detailUrl.startsWith("admin")) {
-        urls.add(`${base}/${p.detailUrl.replace(/^\/+/, "")}`);
+        const clean = p.detailUrl.replace(/^\/+/, "");
+        const finalPath = clean.startsWith("projects/html/") ? clean : `projects/html/${clean.split("/").pop()}`;
+        urls.add(`${base}/${finalPath}`);
       }
     });
     const rows = Array.from(urls)
@@ -1351,7 +1364,7 @@ ${orderedSectionsHtml}
           <div class="field">
             <label>Detail Page Link <span class="char-count">${PROTECTED_CORE_DETAIL_PAGES.has((proj.detailUrl || "").trim()) ? "Core Page (Protected)" : "Auto-generated on GitHub Commit"}</span></label>
             <div class="inline-helper" style="margin-top:0">
-              <input type="text" data-k="detailUrl" value="${escapeHtml(proj.detailUrl || "")}" placeholder="${escapeHtml(slugify(proj.title, "project"))}.html">
+              <input type="text" data-k="detailUrl" value="${escapeHtml(proj.detailUrl || "")}" placeholder="projects/html/${escapeHtml(slugify(proj.title, "project"))}.html">
               <button type="button" class="btn btn-secondary btn-sm" data-auto-slug title="Fill <slug>.html">Auto .html</button>
             </div>
           </div>
@@ -1369,7 +1382,7 @@ ${orderedSectionsHtml}
           <div class="field"><label>Tech Stack Tags (comma-separated)</label><input type="text" data-k="tags" value="${escapeHtml((proj.tags || []).join(", "))}"></div>
         </div>
         <div class="field">
-          <label>Project Cover Image (auto-targets <code>images/projects/&lt;slug&gt;/cover/</code>)</label>
+          <label>Project Cover Image (auto-targets <code>projects/images/cover/</code>)</label>
           <div data-proj-cover></div>
         </div>
         <div class="sub-panel">
@@ -1396,7 +1409,7 @@ ${orderedSectionsHtml}
           src: proj.coverImage || "",
           alt: proj.coverAlt || "",
           title: proj.coverTitle || "",
-          getContextFolder: () => `images/projects/${slugify(proj.title, proj.id || "project")}/cover`,
+          getContextFolder: () => "projects/images/cover",
           allowClear: true,
           onChangeSrc: (val) => { proj.coverImage = val; renderProjectsMediaSummary(); },
           onChangeAlt: (val) => { proj.coverAlt = val; renderProjectsMediaSummary(); },
@@ -1429,7 +1442,7 @@ ${orderedSectionsHtml}
               src: shot.src || "",
               alt: shot.alt || "",
               title: shot.title || "",
-              getContextFolder: () => `images/projects/${slugify(proj.title, proj.id || "project")}/screenshots`,
+              getContextFolder: () => "projects/images/screenshots",
               allowClear: true,
               onChangeSrc: (val) => { shot.src = val; renderProjectsMediaSummary(); },
               onChangeAlt: (val) => { shot.alt = val; renderProjectsMediaSummary(); },
@@ -1512,7 +1525,7 @@ ${orderedSectionsHtml}
       });
 
       card.querySelector("[data-auto-slug]")?.addEventListener("click", () => {
-        const autoFile = `${slugify(proj.title, proj.id || "project")}.html`;
+        const autoFile = `projects/html/${slugify(proj.title, proj.id || "project")}.html`;
         proj.detailUrl = autoFile;
         card.querySelector('input[data-k="detailUrl"]').value = autoFile;
         if (!proj.detailLabel) {
@@ -2847,14 +2860,12 @@ ${orderedSectionsHtml}
 
       for (const proj of state.projects || []) {
         const rawDetail = String(proj.detailUrl || "").trim().replace(/^\/+/, "");
-        if (
-          rawDetail &&
-          !/^https?:\/\//i.test(rawDetail) &&
-          rawDetail.toLowerCase().endsWith(".html") &&
-          !PROTECTED_CORE_DETAIL_PAGES.has(rawDetail)
-        ) {
-          await commitToGitHubRaw(rawDetail, utf8ToBase64(buildProjectDetailHtml(proj, state)), `feat: generate ${rawDetail} via admin CMS`);
-          committed.push(rawDetail);
+        if (rawDetail && !/^https?:\/\//i.test(rawDetail) && rawDetail.toLowerCase().endsWith(".html")) {
+          const targetHtmlPath = resolveProjectDetailFile(proj);
+          if (!PROTECTED_CORE_DETAIL_PAGES.has(targetHtmlPath)) {
+            await commitToGitHubRaw(targetHtmlPath, utf8ToBase64(buildProjectDetailHtml(proj, state)), `feat: generate ${targetHtmlPath} via admin CMS`);
+            committed.push(targetHtmlPath);
+          }
         }
       }
 
@@ -2910,7 +2921,21 @@ ${orderedSectionsHtml}
   }
 
   function migrateLegacyImagePath(p) {
-    return LEGACY_IMAGE_MAP[p] || p;
+    if (!p) return p;
+    let s = LEGACY_IMAGE_MAP[p] || p;
+    const covMatch = s.match(/^images\/projects\/[^/]+\/cover\/(.+)$/);
+    if (covMatch) s = `projects/images/cover/${covMatch[1]}`;
+    const shotMatch = s.match(/^images\/projects\/[^/]+\/screenshots\/(.+)$/);
+    if (shotMatch) s = `projects/images/screenshots/${shotMatch[1]}`;
+    return s;
+  }
+
+  function migrateLegacyDetailUrl(d) {
+    if (!d) return d;
+    const s = String(d).trim().replace(/^\/+/, "");
+    if (/^(https?:\/\/|projects\/html\/)/i.test(s)) return s;
+    if (s.toLowerCase().endsWith(".html") && !s.includes("/")) return `projects/html/${s}`;
+    return s;
   }
 
   function normalizeState(raw) {
@@ -2926,7 +2951,12 @@ ${orderedSectionsHtml}
     s.about = s.about || { heading: "About Pratik Mule", text: "" };
     s.projects = Array.isArray(s.projects) ? s.projects : [];
     s.projects.forEach((p) => {
+      if (p.detailUrl) p.detailUrl = migrateLegacyDetailUrl(p.detailUrl);
+      if (p.coverImage) p.coverImage = migrateLegacyImagePath(p.coverImage);
       p.screenshots = Array.isArray(p.screenshots) ? p.screenshots : [];
+      p.screenshots.forEach((sh) => {
+        if (sh.src) sh.src = migrateLegacyImagePath(sh.src);
+      });
       p.blogPosts = Array.isArray(p.blogPosts) ? p.blogPosts : [];
     });
     s.openSourceTools = Array.isArray(s.openSourceTools) ? s.openSourceTools : [];
