@@ -908,11 +908,15 @@
     if (autoMain) {
       const siteRoot = (data.seo?.canonical || "https://pratikmule127.github.io/").replace(/\/+$/, "");
       const pageUrl = `${siteRoot}/${currentFile || proj.detailUrl || ""}`;
+      const metaDesc = (proj.metaDescription || "").trim() || proj.description || "";
       document.title = `${proj.title} by Pratik Mule`;
-      updateMeta("name", "description", proj.description || "");
+      updateMeta("name", "description", metaDesc);
       updateMeta("property", "og:title", `${proj.title} by Pratik Mule`);
-      updateMeta("property", "og:description", proj.description || "");
+      updateMeta("property", "og:description", metaDesc);
       updateMeta("property", "og:url", pageUrl);
+      if (document.head.querySelector('meta[name="twitter:description"]')) {
+        updateMeta("name", "twitter:description", metaDesc);
+      }
 
       const statusEl = document.getElementById("detail-status");
       if (statusEl) {

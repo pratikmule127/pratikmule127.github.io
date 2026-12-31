@@ -18,8 +18,20 @@
     "images/events/pratik-mule-it-career-guidance2.jpeg",
     "images/events/pratik-mule-it-career-guidance3.jpeg",
     "images/events/pratik-mule-it-career-guidance4.jpeg",
-    "images/photography/20241107-120511.jpg",
-    "projects/images/cover/all-in-one-search.png"
+    "images/photography/turtle-resting-on-rock-pratik-mule.webp",
+    "images/photography/ellora-caves-pratik-mule.webp",
+    "images/photography/bonfire-flames-night-pratik-mule.webp",
+    "images/photography/prickly-pear-cactus-pratik-mule.webp",
+    "images/photography/temple-stone-carving-musicians-pratik-mule.webp",
+    "images/photography/stone-temple-carving-flute-player-pratik-mule.webp",
+    "images/photography/konark-style-chariot-wheel-pratik-mule.webp",
+    "images/photography/ellora-kailasa-temple-elephant-pratik-mule.webp",
+    "images/photography/matheran-toy-train-track-forest-pratik-mule.webp",
+    "images/photography/tabla-pair-low-light-pratik-mule.webp",
+    "images/photography/chhatrapati-shivaji-maharaj-statue-pratik-mule.webp",
+    "images/photography/ellora-kailasa-temple-pillar-birds-pratik-mule.webp",
+    "images/photography/lokmanya-tilak-memorial-sculpture-pratik-mule.webp",
+    "projects/images/cover/all-in-one-search.webp"
   ];
 
   const LEGACY_IMAGE_MAP = {
@@ -230,6 +242,142 @@
     return `${base}${ext}`;
   }
 
+  function replaceFileExtension(filename, newExt) {
+    const dot = String(filename || "").lastIndexOf(".");
+    const stem = dot > 0 ? filename.slice(0, dot) : String(filename || "image");
+    return `${stem}${newExt}`;
+  }
+
+  function isCameraStyleFilename(pathOrName) {
+    const base = String(pathOrName || "").split("/").pop().replace(/\.[^.]+$/, "");
+    return /^\d{8}[-_]\d{6}/.test(base) || /^(?:img|dsc|pxl|dcim|mvimg|photo|whatsapp[-_]?image)[-_]?\d+/i.test(base);
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error || new Error("Failed reading blob"));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+  }
+
+  async function loadImageDrawable(file) {
+    if (typeof createImageBitmap === "function") {
+      try {
+        const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        return {
+          source: bitmap,
+          width: bitmap.width,
+          height: bitmap.height,
+          cleanup: () => bitmap.close?.()
+        };
+      } catch {
+        // Fallback to HTMLImageElement below
+      }
+    }
+    const objUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Could not decode image"));
+        el.src = objUrl;
+      });
+      return {
+        source: img,
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height,
+        cleanup: () => URL.revokeObjectURL(objUrl)
+      };
+    } catch (err) {
+      URL.revokeObjectURL(objUrl);
+      throw err;
+    }
+  }
+
+  async function compressImageForUpload(file, { maxWidth = 1600, maxBytes = 300 * 1024 } = {}) {
+    const origKb = Math.max(1, Math.round(file.size / 1024));
+    // Preserve vector and animated formats verbatim
+    if (file.type === "image/svg+xml" || file.type === "image/gif") {
+      const dataUrl = await blobToDataUrl(file);
+      const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+      const ext = file.type === "image/svg+xml" ? ".svg" : ".gif";
+      return { dataUrl, base64, ext, origKb, sizeKb: origKb, width: null, height: null, compressed: false };
+    }
+
+    const drawable = await loadImageDrawable(file);
+    try {
+      const targetW = Math.min(drawable.width, maxWidth);
+      const targetH = Math.max(1, Math.round(drawable.height * (targetW / drawable.width)));
+
+      const drawToCanvas = (w, h) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(drawable.source, 0, 0, w, h);
+        return c;
+      };
+
+      const baseCanvas = drawToCanvas(targetW, targetH);
+      let outMime = "image/webp";
+      let blob = await canvasToBlob(baseCanvas, outMime, 0.82);
+      if (!blob || blob.type !== "image/webp") {
+        outMime = "image/jpeg";
+        blob = await canvasToBlob(baseCanvas, outMime, 0.82);
+      }
+      let outW = targetW;
+      let outH = targetH;
+
+      for (const q of [0.76, 0.70, 0.64, 0.58, 0.52, 0.46]) {
+        if (!blob || blob.size <= maxBytes) break;
+        const next = await canvasToBlob(baseCanvas, outMime, q);
+        if (next) blob = next;
+      }
+
+      if (blob && blob.size > maxBytes) {
+        for (const stepW of [1400, 1200, 1080, 960]) {
+          let scale = 1;
+          if (targetW > stepW) {
+            scale = stepW / targetW;
+          } else if (Math.max(targetW, targetH) > 1800) {
+            scale = 1800 / Math.max(targetW, targetH);
+          } else {
+            continue;
+          }
+          const nw = Math.max(1, Math.round(targetW * scale));
+          const nh = Math.max(1, Math.round(targetH * scale));
+          const c = drawToCanvas(nw, nh);
+          for (const q of [0.66, 0.58, 0.50, 0.44]) {
+            const next = await canvasToBlob(c, outMime, q);
+            if (next) {
+              blob = next;
+              outW = nw;
+              outH = nh;
+            }
+            if (blob && blob.size <= maxBytes) break;
+          }
+          if (blob && blob.size <= maxBytes) break;
+        }
+      }
+
+      const dataUrl = await blobToDataUrl(blob);
+      const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+      const ext = outMime === "image/webp" ? ".webp" : ".jpg";
+      const sizeKb = Math.max(1, Math.round(blob.size / 1024));
+      return { dataUrl, base64, ext, origKb, sizeKb, width: outW, height: outH, compressed: true };
+    } finally {
+      drawable.cleanup();
+    }
+  }
+
   function extractYouTubeId(url) {
     if (!url || typeof url !== "string") return "";
     try {
@@ -435,15 +583,22 @@
       return folderChoice.replace(/^\/+|\/+$/g, "");
     }
 
-    function buildTargetFilename(origName) {
-      return `${resolveTargetFolder()}/${sanitizeBaseFilename(origName, ".jpg")}`;
+    function buildTargetFilename(origName, forcedExt = null) {
+      const sanitized = sanitizeBaseFilename(origName, forcedExt || ".webp");
+      return `${resolveTargetFolder()}/${forcedExt ? replaceFileExtension(sanitized, forcedExt) : sanitized}`;
     }
 
     function render() {
       const previewUrl = staged ? staged.dataUrl : resolveAdminImageSrc(currentSrc);
       const displayFilename = staged ? staged.filename : currentSrc;
       const altOk = currentAlt.trim().length > 0;
+      const cameraWarn = isCameraStyleFilename(displayFilename);
       const autoLabel = opts.getContextFolder ? `Auto (${opts.getContextFolder()}/)` : "Auto";
+      const sizeLabel = staged
+        ? (staged.compressed
+            ? `${staged.origKb} KB → ${staged.sizeKb} KB (${staged.width}×${staged.height}, ${staged.ext.slice(1).toUpperCase()})`
+            : `${staged.sizeKb} KB`)
+        : "";
 
       wrap.innerHTML = `
         <div class="dropzone-preview" tabindex="0">
@@ -465,12 +620,17 @@
           ${
             staged
               ? `<div class="staged-banner">
-                   <span>Ready to upload (${staged.sizeKb} KB) — verify Folder, Filename &amp; Alt Text, then click Upload &amp; Save.</span>
+                   <span>Ready to upload (${escapeHtml(sizeLabel)}) — verify Folder, Filename &amp; Alt Text, then click Upload &amp; Save.</span>
                    <div class="btn-row">
                      <button type="button" class="btn btn-primary btn-sm" data-u-commit>Upload &amp; Save Image</button>
                      <button type="button" class="btn btn-ghost btn-sm" data-u-cancel>Cancel</button>
                    </div>
                  </div>`
+              : ""
+          }
+          ${
+            cameraWarn
+              ? `<p class="warn-note" style="margin:0 0 10px">Tip: Rename camera-style filenames (e.g. <code>20251206-125625</code>) to descriptive kebab-case for better image SEO.</p>`
               : ""
           }
           <div class="field-grid-2">
@@ -530,26 +690,35 @@
       const altInput = wrap.querySelector("[data-u-alt]");
       const titleInput = wrap.querySelector("[data-u-title]");
 
-      function stageFile(file) {
+      async function stageFile(file) {
         if (!file || !file.type.startsWith("image/")) {
           showToast("Please select a valid image file.");
           return;
         }
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = String(reader.result || "");
-          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+        try {
+          showToast("Resizing & compressing image to WebP…");
+          const result = await compressImageForUpload(file, { maxWidth: 1600, maxBytes: 300 * 1024 });
           staged = {
-            dataUrl,
-            base64,
+            dataUrl: result.dataUrl,
+            base64: result.base64,
             origName: file.name,
-            filename: buildTargetFilename(file.name),
-            sizeKb: Math.max(1, Math.round(file.size / 1024))
+            ext: result.ext,
+            filename: buildTargetFilename(file.name, result.ext),
+            origKb: result.origKb,
+            sizeKb: result.sizeKb,
+            width: result.width,
+            height: result.height,
+            compressed: result.compressed
           };
           render();
-          showToast("Preview ready. Verify Target Path & Alt Text, then click 'Upload & Save Image'.");
-        };
-        reader.readAsDataURL(file);
+          showToast(
+            result.compressed
+              ? `Compressed ${result.origKb} KB → ${result.sizeKb} KB (${result.ext.slice(1).toUpperCase()}). Verify filename & Alt Text, then click 'Upload & Save Image'.`
+              : "Preview ready. Verify Target Path & Alt Text, then click 'Upload & Save Image'."
+          );
+        } catch (err) {
+          showToast("Image optimization failed: " + err.message);
+        }
       }
 
       fileInput.addEventListener("change", (e) => {
@@ -569,14 +738,14 @@
 
       folderSelect.addEventListener("change", () => {
         folderChoice = folderSelect.value;
-        if (staged) staged.filename = buildTargetFilename(staged.origName);
+        if (staged) staged.filename = buildTargetFilename(staged.origName, staged.ext);
         render();
       });
 
       customSubInput?.addEventListener("input", (e) => {
         customSubfolder = e.target.value;
         if (staged) {
-          staged.filename = buildTargetFilename(staged.origName);
+          staged.filename = buildTargetFilename(staged.origName, staged.ext);
           filenameInput.value = staged.filename;
         }
       });
@@ -826,9 +995,12 @@
     const pageUrl = `${siteRoot}/${detailFile}`;
     const titleText = proj.title || "Project";
     const descText = proj.description || `${titleText} built by Pratik Mule.`;
-    const ogImg = proj.coverImage && !proj.coverImage.startsWith("data:")
-      ? absSiteUrl(proj.coverImage, siteRoot)
-      : (data?.seo?.ogImage || `${siteRoot}/images/profile/pratik-mule.jpeg`);
+    const metaDesc = (proj.metaDescription || "").trim() || descText;
+    const ogImg = proj.ogImage && !proj.ogImage.startsWith("data:")
+      ? absSiteUrl(proj.ogImage, siteRoot)
+      : (proj.coverImage && !proj.coverImage.startsWith("data:")
+          ? absSiteUrl(proj.coverImage, siteRoot)
+          : (data?.seo?.ogImage || `${siteRoot}/images/profile/pratik-mule.jpeg`));
     const tags = Array.isArray(proj.tags) ? proj.tags : [];
     const ytId = extractYouTubeId(proj.youtubeUrl);
     const shots = Array.isArray(proj.screenshots) ? proj.screenshots.filter((s) => s.src) : [];
@@ -907,17 +1079,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(titleText)} by Pratik Mule</title>
-<meta name="description" content="${escapeHtml(descText)}">
+<meta name="description" content="${escapeHtml(metaDesc)}">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="${escapeHtml(pageUrl)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(titleText)} by Pratik Mule">
-<meta property="og:description" content="${escapeHtml(descText)}">
+<meta property="og:description" content="${escapeHtml(metaDesc)}">
 <meta property="og:url" content="${escapeHtml(pageUrl)}">
 <meta property="og:image" content="${escapeHtml(ogImg)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(titleText)} by Pratik Mule">
-<meta name="twitter:description" content="${escapeHtml(descText)}">
+<meta name="twitter:description" content="${escapeHtml(metaDesc)}">
 <meta name="twitter:image" content="${escapeHtml(ogImg)}">
 <script type="application/ld+json">${JSON.stringify(appSchema)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
@@ -928,8 +1100,8 @@ ${extraSchemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s
 <body>
 <div class="topbar">
   <div class="topbar-inner">
-    <a class="brand-mark" href="../../index.html"><span class="prompt">$</span> pratikmule127</a>
-    <a class="back-link" href="../../index.html">← Back to Portfolio</a>
+    <a class="brand-mark" href="/"><span class="prompt">$</span> pratikmule127</a>
+    <a class="back-link" href="/">← Back to Portfolio</a>
   </div>
 </div>
 
@@ -938,7 +1110,7 @@ ${extraSchemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s
   <span id="detail-status" class="badge ${statusBadgeClass(proj.status || "Live")}">${escapeHtml(proj.status || "Live Project")}</span>
   <h1 id="detail-title">${escapeHtml(titleText)}</h1>
   <p id="detail-role" class="role">${escapeHtml(tags.join(" · ") || "Built by Pratik Mule")}</p>
-  <p class="meta-line">Built by <a href="../../index.html">Pratik Mule</a> · Nexvelor</p>
+  <p class="meta-line">Built by <a href="/">Pratik Mule</a> · Nexvelor</p>
 </header>
 
 ${coverBlock}
@@ -966,7 +1138,7 @@ ${tagsBlock}
 </section>
 
 <footer>
-  <a href="../../index.html">← All projects by Pratik Mule</a>
+  <a href="/">← All projects by Pratik Mule</a>
 </footer>
 </main>
 
@@ -1166,28 +1338,90 @@ ${orderedSectionsHtml}
 `;
   }
 
-  function generateSitemapXml(data) {
+  function collectSitemapEntries(data) {
     const base = (data.seo?.canonical || "https://pratikmule127.github.io/").replace(/\/+$/, "");
     const today = new Date().toISOString().slice(0, 10);
-    const urls = new Set([
-      `${base}/`,
-      `${base}/projects/html/dblab.html`,
-      `${base}/projects/html/linuxlab.html`,
-      `${base}/projects/html/nexvelor-cloud.html`,
-      `${base}/projects/html/sanskrit-ai.html`
-    ]);
+    const entries = new Map();
+
+    function addImage(pageUrl, pathOrUrl, title) {
+      if (!pathOrUrl || String(pathOrUrl).startsWith("data:")) return;
+      const loc = absSiteUrl(pathOrUrl, base);
+      if (!loc) return;
+      const entry = entries.get(pageUrl);
+      if (!entry) return;
+      if (!entry.images.has(loc)) {
+        entry.images.set(loc, String(title || "").trim());
+      }
+    }
+
+    const homeUrl = `${base}/`;
+    entries.set(homeUrl, { lastmod: today, images: new Map() });
+    if (data.profile?.photo) {
+      addImage(homeUrl, data.profile.photo, data.profile.photoTitle || data.profile.name || "");
+    }
+    (data.projects || []).forEach((p) => {
+      if (p.coverImage) addImage(homeUrl, p.coverImage, p.coverTitle || p.title || "");
+    });
+    (data.blog?.articles || []).forEach((a) => {
+      if (a.coverImage) addImage(homeUrl, a.coverImage, a.coverTitle || a.title || "");
+    });
+    (data.photography?.photos || []).forEach((ph) => {
+      if (ph.src) addImage(homeUrl, ph.src, ph.title || ph.alt || ph.caption || "");
+    });
+    (data.talks || []).forEach((t) => {
+      if (t.image) addImage(homeUrl, t.image, t.title || t.alt || t.caption || "");
+    });
+    (data.customSections || []).forEach((sec) => {
+      if (sec.visible === false) return;
+      (sec.items || []).forEach((it) => {
+        if (it.image) addImage(homeUrl, it.image, it.imageTitle || it.title || it.imageAlt || "");
+      });
+    });
+
+    const coreDetailPages = [
+      "projects/html/dblab.html",
+      "projects/html/linuxlab.html",
+      "projects/html/nexvelor-cloud.html",
+      "projects/html/sanskrit-ai.html"
+    ];
+    coreDetailPages.forEach((p) => {
+      const url = `${base}/${p}`;
+      if (!entries.has(url)) entries.set(url, { lastmod: today, images: new Map() });
+    });
+
     (data.projects || []).forEach((p) => {
       if (p.detailUrl && !/^https?:\/\//i.test(p.detailUrl) && !p.detailUrl.startsWith("admin")) {
         const clean = p.detailUrl.replace(/^\/+/, "");
         const finalPath = clean.startsWith("projects/html/") ? clean : `projects/html/${clean.split("/").pop()}`;
-        urls.add(`${base}/${finalPath}`);
+        const url = `${base}/${finalPath}`;
+        if (!entries.has(url)) entries.set(url, { lastmod: today, images: new Map() });
+        if (p.coverImage) addImage(url, p.coverImage, p.coverTitle || p.title || "");
+        (p.screenshots || []).forEach((sh) => {
+          if (sh.src) addImage(url, sh.src, sh.title || sh.caption || sh.alt || p.title || "");
+        });
       }
     });
-    const rows = Array.from(urls)
-      .sort()
-      .map((u) => `  <url><loc>${escapeHtml(u)}</loc><lastmod>${today}</lastmod></url>`)
+
+    return entries;
+  }
+
+  function generateSitemapXml(data) {
+    const entries = collectSitemapEntries(data);
+    const rows = Array.from(entries.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([loc, info]) => {
+        const imgs = Array.from(info.images.entries())
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([imgLoc, imgTitle]) => {
+            const titleXml = imgTitle ? `\n      <image:title>${escapeHtml(imgTitle)}</image:title>` : "";
+            return `    <image:image>\n      <image:loc>${escapeHtml(imgLoc)}</image:loc>${titleXml}\n    </image:image>`;
+          })
+          .join("\n");
+        const body = imgs ? `\n${imgs}\n  ` : "\n  ";
+        return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${info.lastmod}</lastmod>${body}</url>`;
+      })
       .join("\n");
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${rows}\n</urlset>\n`;
   }
 
   function renderOverview() {
@@ -1356,6 +1590,10 @@ ${orderedSectionsHtml}
           </div>
         </div>
         <div class="field"><label>Description</label><textarea rows="2" data-k="description">${escapeHtml(proj.description)}</textarea></div>
+        <div class="field-grid-2">
+          <div class="field"><label>Meta Description (SEO, ~150 chars)</label><input type="text" data-k="metaDescription" value="${escapeHtml(proj.metaDescription || "")}" placeholder="Optional shorter summary for meta/og/twitter description"></div>
+          <div class="field"><label>Social Preview Image (og:image / twitter:image, optional PNG/JPG)</label><input type="text" data-k="ogImage" value="${escapeHtml(proj.ogImage || "")}" placeholder="projects/images/cover/example.png"></div>
+        </div>
         <div class="field-grid-2">
           <div class="field"><label>Live Demo URL</label><input type="url" data-k="liveUrl" value="${escapeHtml(proj.liveUrl)}"></div>
           <div class="field"><label>GitHub Repo URL</label><input type="url" data-k="githubUrl" value="${escapeHtml(proj.githubUrl || "")}" placeholder="https://github.com/..."></div>

@@ -279,6 +279,7 @@
       "id": "sanskrit-ai",
       "title": "Sanskrit AI (संस्कृत AI)",
       "description": "AI help for Sanskrit: chat, translation, grammar, shloka and transliteration.",
+      "metaDescription": "AI assistant for learning Sanskrit with chat, translation, grammar, shlokas and transliteration. Co-built by Pratik Mule and Danny. Verify with scriptures.",
       "coverImage": "",
       "coverAlt": "",
       "coverTitle": "",
@@ -321,7 +322,9 @@
       "id": "proj-1797675122076",
       "title": "All in One Search",
       "description": "A single search box that opens your query across countries, search engines, AI tools and social platforms in one click. Includes country mode, exact phrase search, language selection and a separate Security / OSINT panel (VirusTotal, URLScan, crt.sh, Shodan, WHOIS) for authorized domain and IP checks. Runs fully in the browser and does not store any data.",
-      "coverImage": "projects/images/cover/all-in-one-search.png",
+      "metaDescription": "Search engines, AI tools, countries and social platforms from one browser box, plus an authorized OSINT security panel. Client-side, no data stored.",
+      "coverImage": "projects/images/cover/all-in-one-search.webp",
+      "ogImage": "projects/images/cover/all-in-one-search.png",
       "coverAlt": "All in One Search dashboard with country, search engine, AI and social profile search options",
       "coverTitle": "All in One Search - multi-search tool",
       "screenshots": [],
@@ -378,91 +381,91 @@
     "photos": [
       {
         "id": "photo-1797654947377",
-        "src": "images/photography/20241107-120511.jpg",
+        "src": "images/photography/turtle-resting-on-rock-pratik-mule.webp",
         "alt": "Close-up photo of a turtle resting on a rock",
         "title": "Turtle Close-Up Photography by Pratik Mule",
         "caption": "Captured in natural light — photography by Pratik Mule."
       },
       {
         "id": "photo-1798112198736",
-        "src": "images/photography/ellora-caves-pratik-mule.jpg",
+        "src": "images/photography/ellora-caves-pratik-mule.webp",
         "alt": "Low-angle view of tall, moss-covered rock walls and green plants opening to a pale sky at Ellora Caves",
         "title": "Looking Up from the Depths at Ellora Caves | Photo by Pratik Mule",
         "caption": "Where ancient stone meets the open sky. Ellora Caves, Maharashtra."
       },
       {
         "id": "photo-1798113234405",
-        "src": "images/photography/bonfire-flames-night-pratik-mule.jpg",
+        "src": "images/photography/bonfire-flames-night-pratik-mule.webp",
         "alt": "Bright orange flames rising from burning wooden logs against a pitch-black night background",
         "title": "Dancing Flames in the Dark | Photo by Pratik Mule",
         "caption": "When the night goes quiet, the fire does the talking."
       },
       {
         "id": "photo-1798113323468",
-        "src": "images/photography/Prickly-pear-cactus-pratik-mule.jpg",
+        "src": "images/photography/prickly-pear-cactus-pratik-mule.webp",
         "alt": "Prickly pear cactus and tall spiny succulent plants growing on reddish soil under a cloudy blue sky",
         "title": "Prickly pear cactus and tall spiny succulent plants growing on reddish soil under a cloudy blue sky",
         "caption": "Rough ground, sharp thorns, and still reaching for the sky."
       },
       {
         "id": "photo-1798277248413",
-        "src": "images/photography/temple-stone-carving-musicians-pratik-mule.jpg",
+        "src": "images/photography/temple-stone-carving-musicians-pratik-mule.webp",
         "alt": "Ancient temple stone relief showing carved figures with musical instruments, marked with traces of orange pigment",
         "title": "Music Carved in Stone | Photo by Pratik Mule",
         "caption": "The instruments are silent, but the stone still remembers the music."
       },
       {
         "id": "photo-1798277332791",
-        "src": "images/photography/20251206-125625.jpg",
+        "src": "images/photography/stone-temple-carving-flute-player-pratik-mule.webp",
         "alt": "Stone temple carving of a flute player in a graceful cross-legged pose, surrounded by detailed carved panels",
         "title": "The Flute Player in Stone | Photo by Pratik Mule",
         "caption": "A melody frozen in stone, still playing after all these years."
       },
       {
         "id": "photo-1798277414482",
-        "src": "images/photography/konark-style-chariot-wheel-pratik-mule.jpg",
+        "src": "images/photography/konark-style-chariot-wheel-pratik-mule.webp",
         "alt": "Ornately carved golden-brown chariot wheel in Konark Sun Temple style, with detailed spokes and elephant friezes",
         "title": "The Wheel of Time | Photo by Pratik Mule",
         "caption": "Every spoke tells a story, and time keeps turning."
       },
       {
         "id": "photo-1798277758586",
-        "src": "images/photography/ellora-kailasa-temple-elephant-pratik-mule.jpg",
+        "src": "images/photography/ellora-kailasa-temple-elephant-pratik-mule.webp",
         "alt": "Low-angle view of a rock-cut elephant sculpture at Kailasa Temple, Ellora Caves, under a clear blue sky",
         "title": "Stone Guardian of Kailasa, Ellora | Photo by Pratik Mule",
         "caption": "Carved from a single rock, standing strong for over 1,200 years. Kailasa Temple, Ellora."
       },
       {
         "id": "photo-1798277890795",
-        "src": "images/photography/matheran-toy-train-track-forest-pratik-mule.jpg",
+        "src": "images/photography/matheran-toy-train-track-forest-pratik-mule.webp",
         "alt": "Narrow gauge toy train track with red soil winding through a dense green forest in Matheran, Maharashtra",
         "title": "The Red Trail of Matheran | Photo by Pratik Mule",
         "caption": "Some paths don't need a destination. Toy train track, Matheran."
       },
       {
         "id": "photo-1798278026452",
-        "src": "images/photography/tabla-pair-low-light-pratik-mule.jpg",
+        "src": "images/photography/tabla-pair-low-light-pratik-mule.webp",
         "alt": "Pair of Indian tabla drums lit softly against a dark background, a low-key still life photograph",
         "title": "Rhythm in the Shadows | Photo by Pratik Mule",
         "caption": "Even in silence, the tabla holds a thousand beats."
       },
       {
         "id": "photo-1798532963435",
-        "src": "images/photography/chhatrapati-shivaji-maharaj-statue-pratik-mule.jpg",
+        "src": "images/photography/chhatrapati-shivaji-maharaj-statue-pratik-mule.webp",
         "alt": "Equestrian statue of Chhatrapati Shivaji Maharaj holding a sword on horseback against a clear blue sky",
         "title": "Chhatrapati Shivaji Maharaj Statue | Photo by Pratik Mule",
         "caption": "A symbol of courage and Swarajya. Chhatrapati Shivaji Maharaj."
       },
       {
         "id": "photo-1798533243372",
-        "src": "images/photography/ellora-kailasa-temple-pillar-birds-pratik-mule.jpg",
+        "src": "images/photography/ellora-kailasa-temple-pillar-birds-pratik-mule.webp",
         "alt": "Low-angle view of the carved stone pillar (Dhwajastambha) at Kailasa Temple, Ellora Caves, with birds flying overhead",
         "title": "The Pillar of Kailasa, Ellora | Photo by Pratik Mule",
         "caption": "Stone that reaches for the sky. Kailasa Temple, Ellora."
       },
       {
         "id": "photo-1798533381305",
-        "src": "images/photography/lokmanya-tilak-memorial-sculpture-pratik-mule.jpg",
+        "src": "images/photography/lokmanya-tilak-memorial-sculpture-pratik-mule.webp",
         "alt": "Bust sculpture of Lokmanya Bal Gangadhar Tilak with Kesari, Geeta Rahasya and Arctic Home in the Vedas, below a red relief mural",
         "title": "Lokmanya Tilak Memorial Sculpture | Photo by Pratik Mule",
         "caption": "\"Swaraj is my birthright.\" A tribute to Lokmanya Bal Gangadhar Tilak."

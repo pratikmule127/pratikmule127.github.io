@@ -1,8 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://pratikmule127.github.io/dblab.html</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://pratikmule127.github.io/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://pratikmule127.github.io/linuxlab.html</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://pratikmule127.github.io/nexvelor-cloud.html</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://pratikmule127.github.io/sanskrit-ai.html</loc><lastmod>2026-12-19</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://pratikmule127.github.io/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/events/pratik-mule-asude-foundation2.jpeg</image:loc>
+      <image:title>ASUDE Foundation Career Guidance Workshop</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/events/pratik-mule-it-career-guidance.jpeg</image:loc>
+      <image:title>Mentoring Students on Software &amp; Cloud</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/guest-speaker/pratik-mule-guest-speaker.jpeg</image:loc>
+      <image:title>ASUDE Foundation IT Career Guidance Session</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/bonfire-flames-night-pratik-mule.webp</image:loc>
+      <image:title>Dancing Flames in the Dark | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/chhatrapati-shivaji-maharaj-statue-pratik-mule.webp</image:loc>
+      <image:title>Chhatrapati Shivaji Maharaj Statue | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/ellora-caves-pratik-mule.webp</image:loc>
+      <image:title>Looking Up from the Depths at Ellora Caves | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/ellora-kailasa-temple-elephant-pratik-mule.webp</image:loc>
+      <image:title>Stone Guardian of Kailasa, Ellora | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/ellora-kailasa-temple-pillar-birds-pratik-mule.webp</image:loc>
+      <image:title>The Pillar of Kailasa, Ellora | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/konark-style-chariot-wheel-pratik-mule.webp</image:loc>
+      <image:title>The Wheel of Time | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/lokmanya-tilak-memorial-sculpture-pratik-mule.webp</image:loc>
+      <image:title>Lokmanya Tilak Memorial Sculpture | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/matheran-toy-train-track-forest-pratik-mule.webp</image:loc>
+      <image:title>The Red Trail of Matheran | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/prickly-pear-cactus-pratik-mule.webp</image:loc>
+      <image:title>Prickly pear cactus and tall spiny succulent plants growing on reddish soil under a cloudy blue sky</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/stone-temple-carving-flute-player-pratik-mule.webp</image:loc>
+      <image:title>The Flute Player in Stone | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/tabla-pair-low-light-pratik-mule.webp</image:loc>
+      <image:title>Rhythm in the Shadows | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/temple-stone-carving-musicians-pratik-mule.webp</image:loc>
+      <image:title>Music Carved in Stone | Photo by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/photography/turtle-resting-on-rock-pratik-mule.webp</image:loc>
+      <image:title>Turtle Close-Up Photography by Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/images/profile/pratik-mule.jpeg</image:loc>
+      <image:title>Pratik Mule</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/projects/images/cover/all-in-one-search.webp</image:loc>
+      <image:title>All in One Search - multi-search tool</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pratikmule127.github.io/projects/html/all-in-one-search.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <image:image>
+      <image:loc>https://pratikmule127.github.io/projects/images/cover/all-in-one-search.webp</image:loc>
+      <image:title>All in One Search - multi-search tool</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pratikmule127.github.io/projects/html/dblab.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://pratikmule127.github.io/projects/html/linuxlab.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://pratikmule127.github.io/projects/html/nexvelor-cloud.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://pratikmule127.github.io/projects/html/sanskrit-ai.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
 </urlset>

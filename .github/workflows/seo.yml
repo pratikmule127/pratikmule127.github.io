@@ -26,26 +26,135 @@ jobs:
       - name: Sitemap, robots.txt aur IndexNow key banao
         run: |
           python3 - <<'PY'
-          import os, glob, subprocess
-          from urllib.parse import quote
+          import os, re, glob, json, subprocess, datetime
           from xml.sax.saxutils import escape
-          site, key = os.environ["SITE"], os.environ["INDEXNOW_KEY"]
-          rows = []
-          for f in sorted(glob.glob("*.html")):
-              if f == "404.html" or f.startswith("google"):
+
+          site, key = os.environ["SITE"].rstrip("/"), os.environ["INDEXNOW_KEY"]
+          today = datetime.date.today().isoformat()
+
+          with open("data/portfolio.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+
+          def abs_url(path_or_url):
+              s = str(path_or_url or "").strip()
+              if not s or s.startswith("data:"):
+                  return ""
+              if s.startswith("http://") or s.startswith("https://"):
+                  return s
+              return f"{site}/{s.lstrip('/')}"
+
+          def git_date(rel_path):
+              try:
+                  out = subprocess.check_output(
+                      ["git", "log", "-1", "--format=%cs", "--", rel_path], text=True
+                  ).strip()
+                  return out or today
+              except Exception:
+                  return today
+
+          def is_indexable_canonical(rel_path, expected_url):
+              with open(rel_path, encoding="utf-8", errors="ignore") as fh:
+                  html_text = fh.read()
+              if re.search(r'<meta[^>]+http-equiv=["\']refresh["\']', html_text, re.I):
+                  return False
+              robots_m = re.search(r'<meta[^>]+name=["\']robots["\'][^>]+content=["\']([^"\']*)["\']', html_text, re.I)
+              if robots_m and "noindex" in robots_m.group(1).lower():
+                  return False
+              canon_m = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']*)["\']', html_text, re.I)
+              if canon_m:
+                  canon = canon_m.group(1).strip()
+                  if canon and canon.rstrip("/") != expected_url.rstrip("/"):
+                      return False
+              return True
+
+          entries = {}
+
+          def add_entry(url, rel_path):
+              if url not in entries:
+                  entries[url] = {"lastmod": git_date(rel_path), "images": {}}
+
+          def add_image(page_url, path_or_url, title=""):
+              loc = abs_url(path_or_url)
+              if not loc or page_url not in entries:
+                  return
+              if loc not in entries[page_url]["images"]:
+                  entries[page_url]["images"][loc] = str(title or "").strip()
+
+          # Scan root *.html and projects/html/*.html; skip redirects, noindex, and non-canonical duplicates
+          candidates = sorted(glob.glob("*.html") + glob.glob("projects/html/*.html"))
+          for f in candidates:
+              rel = f.replace("\\", "/")
+              base = os.path.basename(rel)
+              if base == "404.html" or base.startswith("google"):
                   continue
-              date = subprocess.check_output(
-                  ["git", "log", "-1", "--format=%cs", "--", f], text=True).strip()
-              url = site + "/" + ("" if f == "index.html" else quote(f))
-              rows.append(f"  <url><loc>{escape(url)}</loc><lastmod>{date}</lastmod></url>")
-          with open("sitemap.xml", "w") as out:
-              out.write('<?xml version="1.0" encoding="UTF-8"?>\n'
-                        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                        + "\n".join(rows) + "\n</urlset>\n")
+              url = f"{site}/" if rel == "index.html" else f"{site}/{rel}"
+              if not is_indexable_canonical(rel, url):
+                  continue
+              add_entry(url, rel)
+
+          # Attach images from data/portfolio.json (matches admin/admin.js generateSitemapXml)
+          home_url = f"{site}/"
+          if home_url in entries:
+              prof = data.get("profile") or {}
+              if prof.get("photo"):
+                  add_image(home_url, prof["photo"], prof.get("photoTitle") or prof.get("name") or "")
+              for p in data.get("projects") or []:
+                  if p.get("coverImage"):
+                      add_image(home_url, p["coverImage"], p.get("coverTitle") or p.get("title") or "")
+              for a in (data.get("blog") or {}).get("articles") or []:
+                  if a.get("coverImage"):
+                      add_image(home_url, a["coverImage"], a.get("coverTitle") or a.get("title") or "")
+              for ph in (data.get("photography") or {}).get("photos") or []:
+                  if ph.get("src"):
+                      add_image(home_url, ph["src"], ph.get("title") or ph.get("alt") or ph.get("caption") or "")
+              for t in data.get("talks") or []:
+                  if t.get("image"):
+                      add_image(home_url, t["image"], t.get("title") or t.get("alt") or t.get("caption") or "")
+              for sec in data.get("customSections") or []:
+                  if sec.get("visible") is False:
+                      continue
+                  for it in sec.get("items") or []:
+                      if it.get("image"):
+                          add_image(home_url, it["image"], it.get("imageTitle") or it.get("title") or it.get("imageAlt") or "")
+
+          for p in data.get("projects") or []:
+              raw_detail = str(p.get("detailUrl") or "").strip().lstrip("/")
+              if raw_detail and not re.match(r"^https?://", raw_detail, re.I) and not raw_detail.startswith("admin"):
+                  final_path = raw_detail if raw_detail.startswith("projects/html/") else f"projects/html/{os.path.basename(raw_detail)}"
+                  page_url = f"{site}/{final_path}"
+                  if page_url in entries:
+                      if p.get("coverImage"):
+                          add_image(page_url, p["coverImage"], p.get("coverTitle") or p.get("title") or "")
+                      for sh in p.get("screenshots") or []:
+                          if sh.get("src"):
+                              add_image(page_url, sh["src"], sh.get("title") or sh.get("caption") or sh.get("alt") or p.get("title") or "")
+
+          rows = []
+          for loc in sorted(entries.keys()):
+              info = entries[loc]
+              img_blocks = []
+              for img_loc in sorted(info["images"].keys()):
+                  img_title = info["images"][img_loc]
+                  t_xml = f"\n      <image:title>{escape(img_title)}</image:title>" if img_title else ""
+                  img_blocks.append(
+                      f"    <image:image>\n      <image:loc>{escape(img_loc)}</image:loc>{t_xml}\n    </image:image>"
+                  )
+              body = ("\n" + "\n".join(img_blocks) + "\n  ") if img_blocks else "\n  "
+              rows.append(
+                  f"  <url>\n    <loc>{escape(loc)}</loc>\n    <lastmod>{info['lastmod']}</lastmod>{body}</url>"
+              )
+
+          with open("sitemap.xml", "w", encoding="utf-8") as out:
+              out.write(
+                  '<?xml version="1.0" encoding="UTF-8"?>\n'
+                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                  'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                  + "\n".join(rows) + "\n</urlset>\n"
+              )
           if not os.path.exists("robots.txt"):
-              with open("robots.txt", "w") as out:
+              with open("robots.txt", "w", encoding="utf-8") as out:
                   out.write(f"User-agent: *\nAllow: /\nSitemap: {site}/sitemap.xml\n")
-          with open(key + ".txt", "w") as out:
+          with open(key + ".txt", "w", encoding="utf-8") as out:
               out.write(key)
           PY
 
